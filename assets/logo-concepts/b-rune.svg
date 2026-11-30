@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Mimir logo concept B: the M rune">
+  <!-- Mannaz (ᛗ), the Elder Futhark rune for "M": two staves crossed at the head. -->
+  <rect width="128" height="128" rx="28" fill="#111827"/>
+  <g fill="none" stroke="#5995f6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 26 V102"/>
+    <path d="M88 26 V102"/>
+    <path d="M40 26 L88 64"/>
+    <path d="M88 26 L40 64"/>
+  </g>
+</svg>

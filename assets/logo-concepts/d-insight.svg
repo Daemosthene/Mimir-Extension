@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Mimir logo concept D: insight from reading">
+  <!-- An open book whose pages lift into an eye: understanding what you read. -->
+  <rect width="128" height="128" rx="28" fill="#f4efe6"/>
+  <path d="M20 50 Q42 40 61 48 V100 Q42 92 20 100 Z" fill="#1f3f7a"/>
+  <path d="M108 50 Q86 40 67 48 V100 Q86 92 108 100 Z" fill="#3974d3"/>
+  <path d="M30 40 Q64 6 98 40" fill="none" stroke="#1f3f7a" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="64" cy="31" r="9" fill="#1f3f7a"/>
+</svg>
