@@ -4,7 +4,8 @@ body, .action-button, .mimir-header {
 }
 
 :root {
-  --accent-color: #4287f5; /* default */
+  --accent-color: #3974d3; /* filled buttons; AA with white text */
+  --accent-text: #5995f6;  /* accent used as text on dark backgrounds */
 }
     
 body {
@@ -73,7 +74,7 @@ body {
   font-size: 13px;
   background: none;
   border: none;
-  color: var(--accent-color);
+  color: var(--accent-text);
   cursor: pointer;
   margin-top: -26px;
 }
@@ -937,3 +938,46 @@ button .span-mother2 span {
   padding: 8px 18px; border: none; border-radius: 5px; cursor: pointer; font-size: 15px; margin-bottom: 10px;
 }
 .mimir-upgrade-login { background: none; border: none; color: #bbb; text-decoration: underline; cursor: pointer; font-size: 12px; }
+
+/* ---- Moved from inline styles (4.1.0) ---- */
+.brand-row { display: flex; align-items: center; gap: 4px; }
+.brand-title { margin: 0; text-align: left; }
+.blink-spinner { display: none; position: absolute; left: -30px; top: 50%; transform: translateY(-50%); z-index: 2; }
+button.icon { background: none; border: 0; padding: 4px; color: var(--accent-text); display: flex; }
+.prompt-section { display: none; margin: 10px 0; }
+.prompt-label { display: block; font-size: 12px; color: #aaa; margin: 0 0 5px; font-family: sans-serif; }
+.prompt-input {
+  width: 100%; min-height: 80px; padding: 8px; box-sizing: border-box; border: 1px solid #444;
+  background-color: #333; color: #fff; border-radius: 4px; margin-bottom: 10px; font: inherit;
+}
+.prompt-actions { display: flex; justify-content: space-between; }
+.prompt-generate, .prompt-cancel { color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+.prompt-generate { background-color: var(--accent-color); color: var(--on-accent, #fff); font-weight: bold; }
+.prompt-cancel { background-color: #555; }
+.top-button {
+  flex: 0.5; display: block; background-color: var(--accent-color); color: var(--on-accent, #fff); font-weight: bold;
+  padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;
+}
+.settings-header-row { display: flex; align-items: center; gap: 8px; }
+.back-button { background: none; border: none; color: var(--accent-text); cursor: pointer; font-size: 20px; padding: 0; margin-right: 5px; }
+.settings-links { margin-top: 16px; font-size: 13px; }
+.settings-links a { color: var(--accent-text); }
+.result-popup { display: none; }
+.result-copy-btn {
+  position: absolute; top: 10px; right: 50px; background: var(--accent-color); border: none; color: #fff;
+  padding: 6px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: Arial, sans-serif;
+}
+.palette-hint { margin: 12px 0 0; font-size: 12px; color: #aaa; font-family: sans-serif; text-align: center; }
+.palette-hint kbd {
+  background: #333; border: 1px solid #555; border-bottom-width: 2px; border-radius: 4px;
+  padding: 0 4px; font: 11px ui-monospace, monospace; color: #ddd;
+}
+
+/* ---- Accessibility ---- */
+:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+.action-button:focus-visible, .top-button:focus-visible { outline-color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+/* Equal-width top buttons (beats the legacy #enterPromptBtn { flex: 1 } rule). */
+#topButtonsContainer .top-button { flex: 1 1 0; min-width: 0; }

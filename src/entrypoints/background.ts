@@ -1,12 +1,13 @@
 import ExtPay from "extpay";
-import { browser, type Browser } from "wxt/browser";
+import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
 import { apiFetch, getInstallId, isServerUrl } from "@/lib/api";
 import { EXTPAY_ID, VERIFY_URL } from "@/lib/config";
 import { openSidePanel, postJob, type PageSource } from "@/lib/jobs";
 import type { Message } from "@/lib/messages";
 import { iconPaths, isThemeKey } from "@/lib/theme";
-import { COMMAND_TOOLS, CONTEXT_MENU_TOOLS, LOCKED_MESSAGE, SELECTION_ONLY_TOOLS } from "@/lib/tools";
+import { t } from "@/lib/i18n";
+import { COMMAND_TOOLS, CONTEXT_MENU_TOOLS, lockedMessage, SELECTION_ONLY_TOOLS, toolLabel } from "@/lib/tools";
 import { consumeFreeUse, type UsageLog } from "@/lib/usage";
 
 export default defineBackground(() => {
@@ -69,7 +70,10 @@ export default defineBackground(() => {
     if (alarm.name === "renewCheck" || alarm.name === "dailyProCheck") void verifyProStatus();
   });
 
-  browser.runtime.onInstalled.addListener(async () => {
+  browser.runtime.onInstalled.addListener(async (details) => {
+    if (details.reason === "install") {
+      void browser.tabs.create({ url: browser.runtime.getURL("/welcome.html") });
+    }
     await browser.storage.local.remove(["isAdminMode"]); // removed feature
     await getInstallId();
     browser.alarms.create("dailyProCheck", { periodInMinutes: 24 * 60 });
@@ -78,9 +82,10 @@ export default defineBackground(() => {
     await browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => {});
 
     await browser.contextMenus.removeAll();
-    browser.contextMenus.create({ id: "mimir_menu", title: "Mimir Tools", contexts: ["selection", "page"] });
+    browser.contextMenus.create({ id: "mimir_menu", title: t("menuTitle"), contexts: ["selection", "page"] });
     for (const tool of CONTEXT_MENU_TOOLS) {
-      browser.contextMenus.create({ id: tool, parentId: "mimir_menu", title: tool, contexts: ["selection", "page"] });
+      // id stays the server action name; only the visible title is translated
+      browser.contextMenus.create({ id: tool, parentId: "mimir_menu", title: toolLabel(tool), contexts: ["selection", "page"] });
     }
 
     const { theme } = await browser.storage.local.get("theme");
@@ -124,7 +129,7 @@ export default defineBackground(() => {
   /** Gathers text from the tab and posts a job for the (already opening) side panel. */
   async function runTool(tabId: number, action: string, selectedText?: string): Promise<void> {
     if (action === "Upload Image") {
-      if (!(await checkAccess(action))) return postJob({ kind: "locked", action, message: LOCKED_MESSAGE });
+      if (!(await checkAccess(action))) return postJob({ kind: "locked", action, message: lockedMessage() });
       return postJob({ kind: "upload", action });
     }
 
@@ -135,13 +140,13 @@ export default defineBackground(() => {
 
     if (!text.trim()) {
       const message = !ctx
-        ? "Mimir can't read this page (browser pages, the Web Store and PDFs are off-limits)."
+        ? t("msgCantReadPage")
         : SELECTION_ONLY_TOOLS.has(action)
-          ? `Select the word or phrase you want for ${action}, then try again.`
-          : "Select some text on the page and try again.";
+          ? t("msgSelectWord", toolLabel(action))
+          : t("msgSelectText");
       return postJob({ kind: "message", action, message });
     }
-    if (!(await checkAccess(action))) return postJob({ kind: "locked", action, message: LOCKED_MESSAGE });
+    if (!(await checkAccess(action))) return postJob({ kind: "locked", action, message: lockedMessage() });
 
     return postJob({ kind: "tool", action, text, source });
   }
@@ -177,11 +182,8 @@ export default defineBackground(() => {
       case "setIconByTheme":
         void setIcon(message.theme);
         return;
-      case "themeChanged":
-        // Let any open bubbles restyle themselves.
-        void browser.tabs.query({}).then((tabs) => {
-          for (const t of tabs) if (t.id) browser.tabs.sendMessage(t.id, message).catch(() => {});
-        });
+      case "openUpgrade":
+        void (message.login ? extpay.openLoginPage() : extpay.openPaymentPage());
         return;
       case "proxy_api_request":
         void proxyRequest(message.payload).then(sendResponse);
@@ -192,7 +194,7 @@ export default defineBackground(() => {
   // Used by the in-page bubble, whose own fetches would be subject to the page's CORS.
   async function proxyRequest(payload: Extract<Message, { type: "proxy_api_request" }>["payload"]) {
     const { url, method = "POST", body } = payload ?? ({} as typeof payload);
-    if (!url || !isServerUrl(url)) return { success: false as const, error: "Proxy only allows requests to the Mimir server" };
+    if (!url || !isServerUrl(url)) return { success: false as const, error: "Proxy only allows requests to the Mimir server", status: 0 };
 
     try {
       let init: RequestInit;
@@ -206,14 +208,13 @@ export default defineBackground(() => {
       }
       const res = await apiFetch(url, { ...init, signal: AbortSignal.timeout(30_000) });
       const data = (await res.json().catch(() => null)) as { error?: string } | null;
-      if (!res.ok) return { success: false as const, error: data?.error || `Request failed (${res.status})` };
-      if (!data) return { success: false as const, error: "Empty response from Mimir" };
+      if (!res.ok) return { success: false as const, error: data?.error || t("msgRequestFailed", res.status), status: res.status };
+      if (!data) return { success: false as const, error: t("msgEmptyResponse"), status: res.status };
       return { success: true as const, data };
     } catch (err) {
       const e = err as Error;
-      return { success: false as const, error: e.name === "TimeoutError" ? "Request timed out after 30 seconds" : e.message };
+      return { success: false as const, error: e.name === "TimeoutError" ? t("msgTimeout") : e.message, status: 0 };
     }
   }
 });
 
-export type { Browser };

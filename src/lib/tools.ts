@@ -1,8 +1,55 @@
 // The tools Mimir offers, which ones are Pro, and how each is sent to the server.
 
+import { t } from "./i18n";
+
 export interface ToolInfo {
+  /** Server action name — never translated. */
   name: string;
+  /** English description (the translated one comes from toolDescription()). */
   description: string;
+}
+
+/** Stable ids used for translation keys (tool_<id>, tooldesc_<id>) and icons. */
+export const TOOL_IDS: Readonly<Record<string, string>> = {
+  "Summarize": "summarize",
+  "Explain Like I'm 5": "eli5",
+  "Translate Text": "translate",
+  "Definition": "definition",
+  "Turn Professional": "professional",
+  "Socratic Review": "socratic",
+  "Daily Brief": "dailyBrief",
+  "Citation Finder": "citation",
+  "Flashcard Generator": "flashcards",
+  "Upload Image": "uploadImage",
+  "AI Detector": "aiDetector",
+  "Enter Prompt": "enterPrompt",
+  "Blink": "blink",
+  "Essay Response": "enterPrompt",
+  "Answer MCQ": "enterPrompt",
+  "Generate Essay": "enterPrompt"
+};
+
+/** Icons for compact tool grids (bubble, command palette). */
+export const TOOL_ICONS: Readonly<Record<string, string>> = {
+  summarize: "📄", eli5: "🧒", translate: "🌐", definition: "📖", professional: "💼",
+  socratic: "🤔", dailyBrief: "📅", citation: "📚", flashcards: "🎴", uploadImage: "📷",
+  aiDetector: "🤖", enterPrompt: "📝", blink: "⚡"
+};
+
+/** Translated display name for a server action (falls back to the action itself). */
+export function toolLabel(action: string): string {
+  const id = TOOL_IDS[action];
+  if (!id) return action;
+  const label = t(`tool_${id}`);
+  return label === `tool_${id}` ? action : label;
+}
+
+export function toolDescription(action: string): string {
+  const id = TOOL_IDS[action];
+  const fallback = POPUP_TOOLS.find((tool) => tool.name === action)?.description ?? "";
+  if (!id) return fallback;
+  const text = t(`tooldesc_${id}`);
+  return text === `tooldesc_${id}` ? fallback : text;
 }
 
 /** Tools listed in the popup (in display order). */
@@ -62,7 +109,10 @@ export function isGated(action: string): boolean {
 /** Tools that need a selection (no whole-page fallback). */
 export const SELECTION_ONLY_TOOLS: ReadonlySet<string> = new Set(["Definition"]);
 
-export const LOCKED_MESSAGE = "You've used today's free run of this tool. Upgrade to Pro for unlimited use.";
+/** Shown when the local free use for a gated tool is spent. */
+export function lockedMessage(): string {
+  return t("lockedMessage");
+}
 
 export interface RequestBody {
   action: string;

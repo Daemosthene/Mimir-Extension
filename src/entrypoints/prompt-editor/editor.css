@@ -64,7 +64,7 @@ h1, h2 {
 }
 
 #generateBtn {
-  background-color: #4287f5;
+  background-color: #3974d3; /* 4.5:1 with white */
   color: white;
   border: none;
   border-radius: 4px;
@@ -74,7 +74,7 @@ h1, h2 {
 }
 
 #generateBtn:hover {
-  background-color: #3267c5;
+  background-color: #2e5cb8;
 }
 
 /* Text formatting */
@@ -116,7 +116,7 @@ h1, h2 {
 }
 
 #generatePromptBtn, #editResponseBtn {
-  background-color: #4287f5;
+  background-color: #3974d3; /* 4.5:1 with white */
   color: white;
   border: none;
   padding: 6px 12px;
@@ -126,7 +126,7 @@ h1, h2 {
 }
 
 #generatePromptBtn:hover, #editResponseBtn:hover {
-  background-color: #3267c5;
+  background-color: #2e5cb8;
 }
 
 #cancelPromptBtn {

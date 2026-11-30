@@ -5,9 +5,9 @@ Chrome MV3 extension built with **WXT + TypeScript** (`src/`). See README.md for
 ## Rules that matter
 
 - **Never render model output as HTML.** Use `renderMarkdown()` / `escapeHtml()` from `src/lib/markdown.ts`,
-  or `textContent`. This applies twice over to `src/bubble/bubble.ts`, which runs inside web pages.
-- **All server calls go through `apiFetch()`** (`src/lib/api.ts`). It adds the install ID and
-  ExtensionPay key headers and refuses non-Mimir URLs.
+  or `textContent`. This matters most in `src/bubble/ui.ts`, which runs inside web pages.
+- **All server calls go through `apiFetch()`** (`src/lib/api.ts`), or the background proxy from page
+  context. It adds the install ID and ExtensionPay key headers and refuses non-Mimir URLs.
 - **`chrome.sidePanel.open()` must be called synchronously inside the user's gesture.** Open first,
   then await anything else (see `openSidePanel()` in `src/lib/jobs.ts`).
 - **No broad host permissions.** Pages are read only via `activeTab` + `scripting` after a user action.
@@ -15,8 +15,13 @@ Chrome MV3 extension built with **WXT + TypeScript** (`src/`). See README.md for
 - **The server is the source of truth for Pro and limits.** `isProUser` and the local usage counter in
   `chrome.storage.local` only drive the UI. Gated tool names must match `GATED_TOOLS` on the server;
   prompt actions (`Essay Response`, `Answer MCQ`, `Generate Essay`) count as `Enter Prompt`.
-- `src/bubble/bubble.ts` is injected with `executeScript({ func })`, so it must stay self-contained
-  (no imports, no outer references).
+- **Every user-facing string is translated.** Add it to `scripts/locales.py` (all five languages), run
+  `python scripts/locales.py`, then use `t("key")` or a `data-i18n*` attribute. Tool *action names* sent
+  to the server are never translated; use `toolLabel()` for display. `tests/unit/i18n.test.ts` fails on
+  missing keys.
+- **Colours must meet WCAG AA.** Use the CSS vars from `applyPalette()` / `paletteFor()`
+  (`--accent` for accent text, `--accent-fill` + `--on-accent` for filled buttons), not the raw theme colour.
+  The e2e suite runs axe-core on every page.
 - Payments: ExtensionPay (`EXTPAY_ID` in `src/lib/config.ts`, must match the server's `EXTPAY_ID`).
   Keep exactly one `ExtPay()` instance in the background; `onPaid` only fires on the one that called
   `startBackground()`.

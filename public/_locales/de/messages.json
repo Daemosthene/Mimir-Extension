@@ -1,0 +1,479 @@
+{
+  "extName": {
+    "message": "Mimir"
+  },
+  "extDescription": {
+    "message": "Fasse zusammen, erkläre, übersetze und formuliere um, was du liest – mit Ergebnissen in Chromes Seitenleiste."
+  },
+  "cmdSummarize": {
+    "message": "Zusammenfassen ausführen"
+  },
+  "cmdExplain": {
+    "message": "„Erklär's mir wie einem Fünfjährigen“ ausführen"
+  },
+  "cmdCite": {
+    "message": "Quellensuche ausführen"
+  },
+  "cmdTranslate": {
+    "message": "Text übersetzen ausführen"
+  },
+  "menuTitle": {
+    "message": "Mimir-Werkzeuge"
+  },
+  "tool_summarize": {
+    "message": "Zusammenfassen"
+  },
+  "tool_eli5": {
+    "message": "Erklär's mir wie einem Fünfjährigen"
+  },
+  "tool_translate": {
+    "message": "Text übersetzen"
+  },
+  "tool_definition": {
+    "message": "Definition"
+  },
+  "tool_professional": {
+    "message": "Professioneller Ton"
+  },
+  "tool_socratic": {
+    "message": "Sokratische Prüfung"
+  },
+  "tool_dailyBrief": {
+    "message": "Tagesüberblick"
+  },
+  "tool_citation": {
+    "message": "Quellensuche"
+  },
+  "tool_flashcards": {
+    "message": "Karteikarten erstellen"
+  },
+  "tool_uploadImage": {
+    "message": "Bild hochladen"
+  },
+  "tool_aiDetector": {
+    "message": "KI-Erkennung"
+  },
+  "tool_enterPrompt": {
+    "message": "Eigene Frage"
+  },
+  "tool_blink": {
+    "message": "Blink"
+  },
+  "tooldesc_summarize": {
+    "message": "Erhalte eine kontextbezogene Zusammenfassung des markierten Texts."
+  },
+  "tooldesc_eli5": {
+    "message": "Vereinfacht den markierten Text so, dass ihn ein Fünfjähriger versteht."
+  },
+  "tooldesc_translate": {
+    "message": "Übersetzt markierten Text oder die ganze Seite aus jeder Sprache ins Englische."
+  },
+  "tooldesc_definition": {
+    "message": "Definiert ein markiertes Wort oder eine Wendung und vereinfacht sie bei Bedarf."
+  },
+  "tooldesc_professional": {
+    "message": "Macht aus lockerem Text professionelle, arbeitstaugliche Formulierungen."
+  },
+  "tooldesc_socratic": {
+    "message": "Stellt kritische Fragen, die dein Denken klären und hinterfragen."
+  },
+  "tooldesc_dailyBrief": {
+    "message": "Fasst die Notizen von gestern zusammen, listet Aufgaben auf und schlägt Prioritäten vor."
+  },
+  "tooldesc_citation": {
+    "message": "Schlägt Quellen oder Belege zum markierten Inhalt vor."
+  },
+  "tooldesc_flashcards": {
+    "message": "Macht aus Notizen oder Artikeln tabulatorgetrennte, Anki-kompatible Karteikarten."
+  },
+  "tooldesc_uploadImage": {
+    "message": "Lade ein Bild hoch, um Text daraus zu lesen und Antworten zu finden."
+  },
+  "tooldesc_aiDetector": {
+    "message": "Erkennt, ob ein Text von einer KI oder einem Menschen stammt."
+  },
+  "tooldesc_enterPrompt": {
+    "message": "Stelle eine eigene Frage oder ein Aufsatzthema."
+  },
+  "tooldesc_blink": {
+    "message": "Erhalte eine schnelle Antwort in einer Zeile."
+  },
+  "msgCantReadPage": {
+    "message": "Mimir kann diese Seite nicht lesen (Browserseiten, der Chrome Web Store und PDFs sind ausgenommen)."
+  },
+  "msgSelectWord": {
+    "message": "Markiere das Wort oder die Wendung für $1 und versuche es erneut."
+  },
+  "msgSelectText": {
+    "message": "Markiere Text auf der Seite und versuche es erneut."
+  },
+  "msgRequestFailed": {
+    "message": "Anfrage fehlgeschlagen ($1). Bitte versuche es erneut."
+  },
+  "msgEmptyResponse": {
+    "message": "Mimir hat eine leere Antwort geliefert. Bitte versuche es erneut."
+  },
+  "msgTimeout": {
+    "message": "Die Anfrage hat nach 30 Sekunden das Zeitlimit überschritten."
+  },
+  "lockedMessage": {
+    "message": "Du hast die heutige kostenlose Nutzung dieses Werkzeugs aufgebraucht. Mit Pro nutzt du es unbegrenzt."
+  },
+  "lockedTitle": {
+    "message": "Pro-Funktion"
+  },
+  "lockedTitleTool": {
+    "message": "$1 ist eine Pro-Funktion"
+  },
+  "upgradeTitle": {
+    "message": "Auf Mimir Pro upgraden"
+  },
+  "upgradePitch": {
+    "message": "Mit Pro nutzt du alle Werkzeuge unbegrenzt."
+  },
+  "upgradeLimited": {
+    "message": "$1 ist für kostenlose Nutzer auf einmal pro Tag begrenzt. Mit Pro unbegrenzt nutzen."
+  },
+  "proPrice": {
+    "message": "Mimir Pro: $1"
+  },
+  "proOnly": {
+    "message": "Pro"
+  },
+  "goPro": {
+    "message": "Pro holen"
+  },
+  "alreadyPaid": {
+    "message": "Schon bezahlt? Anmelden"
+  },
+  "manageSubscription": {
+    "message": "Abo verwalten"
+  },
+  "tagline": {
+    "message": "Schneller denken. Klüger arbeiten."
+  },
+  "settings": {
+    "message": "Einstellungen"
+  },
+  "back": {
+    "message": "Zurück"
+  },
+  "close": {
+    "message": "Schließen"
+  },
+  "closeResult": {
+    "message": "Ergebnis schließen"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "generate": {
+    "message": "Antwort erzeugen"
+  },
+  "generating": {
+    "message": "Antwort wird erzeugt…"
+  },
+  "ask": {
+    "message": "Fragen"
+  },
+  "copy": {
+    "message": "Kopieren"
+  },
+  "copied": {
+    "message": "Kopiert!"
+  },
+  "copyFailed": {
+    "message": "Kopieren fehlgeschlagen"
+  },
+  "stop": {
+    "message": "Stoppen"
+  },
+  "stopped": {
+    "message": "Gestoppt."
+  },
+  "regenerate": {
+    "message": "Neu erzeugen"
+  },
+  "openInEditor": {
+    "message": "Im Editor öffnen"
+  },
+  "loading": {
+    "message": "Lädt"
+  },
+  "noResult": {
+    "message": "Kein Ergebnis erhalten."
+  },
+  "working": {
+    "message": "$1 läuft…"
+  },
+  "errorPrefix": {
+    "message": "Fehler: $1"
+  },
+  "privacy": {
+    "message": "Datenschutz"
+  },
+  "privacyNote": {
+    "message": "Mimir liest eine Seite nur, wenn du ein Werkzeug startest."
+  },
+  "blinkPlaceholder": {
+    "message": "Blink: schnelle Antwort anfordern…"
+  },
+  "blinkLabel": {
+    "message": "Frage an Blink"
+  },
+  "blinkAsk": {
+    "message": "Blink fragen"
+  },
+  "blinkEmpty": {
+    "message": "Bitte gib eine Frage ein."
+  },
+  "enterPromptLabel": {
+    "message": "Gib ein Aufsatzthema oder eine Multiple-Choice-Frage ein"
+  },
+  "enterPromptPlaceholder": {
+    "message": "Gib deine Anweisung oder Frage ein…"
+  },
+  "promptEmpty": {
+    "message": "Bitte gib zuerst eine Anweisung ein."
+  },
+  "editText": {
+    "message": "Text bearbeiten"
+  },
+  "bubbleMode": {
+    "message": "Blasenmodus"
+  },
+  "themeColor": {
+    "message": "Designfarbe"
+  },
+  "theme_default": {
+    "message": "Standard"
+  },
+  "theme_red": {
+    "message": "Rot"
+  },
+  "theme_orange": {
+    "message": "Orange"
+  },
+  "theme_darkblue": {
+    "message": "Dunkelblau"
+  },
+  "theme_green": {
+    "message": "Grün"
+  },
+  "theme_purple": {
+    "message": "Lila"
+  },
+  "theme_teal": {
+    "message": "Petrol"
+  },
+  "theme_yellow": {
+    "message": "Gelb"
+  },
+  "theme_white": {
+    "message": "Weiß"
+  },
+  "theme_black": {
+    "message": "Schwarz"
+  },
+  "paletteTitle": {
+    "message": "Befehlspalette"
+  },
+  "paletteOpenTitle": {
+    "message": "Befehlspalette (Strg+K)"
+  },
+  "palettePlaceholder": {
+    "message": "Befehl oder Werkzeug eingeben…"
+  },
+  "paletteNoMatches": {
+    "message": "Keine passenden Befehle"
+  },
+  "paletteHint": {
+    "message": "für alle Befehle"
+  },
+  "paletteHintSidePanel": {
+    "message": "öffnet sich in der Seitenleiste"
+  },
+  "paletteHintThisText": {
+    "message": "für diesen Text"
+  },
+  "paletteHintThisPage": {
+    "message": "für die aktuelle Seite"
+  },
+  "emptyTitle": {
+    "message": "Text markieren, dann Mimir fragen"
+  },
+  "emptyBody": {
+    "message": "Markiere Text auf einer beliebigen Seite, klicke mit der rechten Maustaste und wähle unter Mimir-Werkzeuge ein Werkzeug. Die Ergebnisse erscheinen hier."
+  },
+  "shortcutsLabel": {
+    "message": "Tastenkürzel"
+  },
+  "textSent": {
+    "message": "An Mimir gesendeter Text"
+  },
+  "chipsLabel": {
+    "message": "Ein anderes Werkzeug auf diesen Text anwenden"
+  },
+  "selectionFrom": {
+    "message": "Auswahl aus"
+  },
+  "pageLabel": {
+    "message": "Seite:"
+  },
+  "askLabel": {
+    "message": "Nachfrage stellen"
+  },
+  "askPlaceholder": {
+    "message": "Stelle eine Nachfrage zu diesem Text…"
+  },
+  "dropImage": {
+    "message": "Bild hier ablegen oder klicken, um eines auszuwählen"
+  },
+  "readingImage": {
+    "message": "Bild wird gelesen…"
+  },
+  "textFoundInImage": {
+    "message": "Im Bild gefundener Text:"
+  },
+  "nothingInImage": {
+    "message": "In diesem Bild konnte nichts gelesen werden."
+  },
+  "bubbleTools": {
+    "message": "Mimir-Werkzeuge"
+  },
+  "bubbleHint": {
+    "message": "Markiere Text auf der Seite und wähle dann ein Werkzeug."
+  },
+  "editorTitle": {
+    "message": "Mimir-Editor"
+  },
+  "editorPromptLabel": {
+    "message": "Anweisung"
+  },
+  "editorPromptPlaceholder": {
+    "message": "Gib hier deine Anweisung ein…"
+  },
+  "editorToolbar": {
+    "message": "Formatierung"
+  },
+  "editorLabel": {
+    "message": "Antwort-Editor"
+  },
+  "editorLimit": {
+    "message": "Du hast die heutige kostenlose Anweisung aufgebraucht. Upgrade im Mimir-Popup auf Pro für unbegrenzte Nutzung."
+  },
+  "editorGenerated": {
+    "message": "Antwort erzeugt."
+  },
+  "bold": {
+    "message": "Fett"
+  },
+  "italic": {
+    "message": "Kursiv"
+  },
+  "underline": {
+    "message": "Unterstrichen"
+  },
+  "alignLeft": {
+    "message": "Linksbündig"
+  },
+  "alignCenter": {
+    "message": "Zentriert"
+  },
+  "alignRight": {
+    "message": "Rechtsbündig"
+  },
+  "justify": {
+    "message": "Blocksatz"
+  },
+  "lineSpacing": {
+    "message": "Zeilenabstand"
+  },
+  "spacingSingle": {
+    "message": "Einfach"
+  },
+  "spacingOneHalf": {
+    "message": "1,5 Zeilen"
+  },
+  "spacingDouble": {
+    "message": "Doppelt"
+  },
+  "humanize": {
+    "message": "Natürlicher formulieren"
+  },
+  "humanizeTitle": {
+    "message": "In natürlicherem akademischem Stil umformulieren"
+  },
+  "humanizeEmpty": {
+    "message": "Kein Text zum Umformulieren. Erzeuge oder füge zuerst eine Antwort ein."
+  },
+  "humanizing": {
+    "message": "Wird umformuliert…"
+  },
+  "humanized": {
+    "message": "Text umformuliert."
+  },
+  "export": {
+    "message": "Exportieren"
+  },
+  "exportTitle": {
+    "message": "Als Word-Dokument herunterladen"
+  },
+  "exported": {
+    "message": "Dokument exportiert."
+  },
+  "welcomeTitle": {
+    "message": "Willkommen bei Mimir"
+  },
+  "welcomeLead": {
+    "message": "Verstehe und überarbeite alles, was du liest – ohne die Seite zu verlassen."
+  },
+  "welcomeHowTitle": {
+    "message": "So funktioniert's"
+  },
+  "welcomeStep1Title": {
+    "message": "Mimir anheften"
+  },
+  "welcomeStep1": {
+    "message": "Klicke in Chromes Symbolleiste auf das Puzzle-Symbol und hefte Mimir an, damit es nur einen Klick entfernt ist."
+  },
+  "welcomeStep2Title": {
+    "message": "Markieren und rechtsklicken"
+  },
+  "welcomeStep2": {
+    "message": "Markiere Text auf einer beliebigen Seite, klicke mit der rechten Maustaste und wähle unter Mimir-Werkzeuge ein Werkzeug."
+  },
+  "welcomeStep3Title": {
+    "message": "In der Seitenleiste lesen"
+  },
+  "welcomeStep3": {
+    "message": "Die Ergebnisse erscheinen in der Seitenleiste. Wende ein anderes Werkzeug auf denselben Text an oder stelle eine Nachfrage."
+  },
+  "welcomeTryTitle": {
+    "message": "Jetzt ausprobieren"
+  },
+  "welcomeTryHint": {
+    "message": "Markiere den Absatz unten (oder nutze die Schaltfläche), klicke mit der rechten Maustaste und wähle Mimir-Werkzeuge → Zusammenfassen."
+  },
+  "welcomeSample": {
+    "message": "Das Mitochondrium ist ein Organell, das in den meisten Zellen vorkommt. Es erzeugt Adenosintriphosphat (ATP), das Molekül, mit dem Zellen Energie speichern und übertragen, durch einen Vorgang namens Zellatmung. Deshalb wird es oft als Kraftwerk der Zelle bezeichnet."
+  },
+  "welcomeSelectSample": {
+    "message": "Absatz markieren"
+  },
+  "welcomeOpenPanel": {
+    "message": "Seitenleiste öffnen"
+  },
+  "welcomePaletteKey": {
+    "message": "Befehlspalette (im Popup und in der Seitenleiste)"
+  },
+  "welcomeChangeShortcuts": {
+    "message": "Tastenkürzel ändern"
+  },
+  "welcomeProTitle": {
+    "message": "Kostenlos starten, Pro wenn du mehr brauchst"
+  },
+  "welcomeProBody": {
+    "message": "Zusammenfassen, Erklären, Definieren und Übersetzen sind kostenlos. Pro schaltet alle Werkzeuge unbegrenzt frei, darunter sokratische Prüfung, Karteikarten, Quellen und Bildfragen."
+  }
+}

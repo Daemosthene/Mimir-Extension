@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome to Mimir</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <img src="/icons/default-128.png" alt="" width="88" height="88">
+      <div>
+        <h1 data-i18n="welcomeTitle"></h1>
+        <p class="lead" data-i18n="welcomeLead"></p>
+      </div>
+    </header>
+
+    <section aria-labelledby="steps-title">
+      <h2 id="steps-title" data-i18n="welcomeHowTitle"></h2>
+      <ol class="steps">
+        <li><span class="num" aria-hidden="true">1</span><h3 data-i18n="welcomeStep1Title"></h3><p data-i18n="welcomeStep1"></p></li>
+        <li><span class="num" aria-hidden="true">2</span><h3 data-i18n="welcomeStep2Title"></h3><p data-i18n="welcomeStep2"></p></li>
+        <li><span class="num" aria-hidden="true">3</span><h3 data-i18n="welcomeStep3Title"></h3><p data-i18n="welcomeStep3"></p></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="try-title" class="try">
+      <h2 id="try-title" data-i18n="welcomeTryTitle"></h2>
+      <p class="muted" data-i18n="welcomeTryHint"></p>
+      <blockquote id="sample" data-i18n="welcomeSample"></blockquote>
+      <button id="select-sample" class="btn" type="button" data-i18n="welcomeSelectSample"></button>
+      <button id="open-panel" class="btn" type="button" data-i18n="welcomeOpenPanel"></button>
+    </section>
+
+    <section aria-labelledby="keys-title">
+      <h2 id="keys-title" data-i18n="shortcutsLabel"></h2>
+      <dl class="keys">
+        <dt><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd></dt><dd data-i18n="tool_summarize"></dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd></dt><dd data-i18n="tool_eli5"></dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>3</kbd></dt><dd data-i18n="tool_citation"></dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd></dt><dd data-i18n="tool_translate"></dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt><dd data-i18n="welcomePaletteKey"></dd>
+      </dl>
+      <button id="shortcuts" class="link" type="button" data-i18n="welcomeChangeShortcuts"></button>
+    </section>
+
+    <section aria-labelledby="pro-title" class="pro">
+      <h2 id="pro-title" data-i18n="welcomeProTitle"></h2>
+      <p data-i18n="welcomeProBody"></p>
+      <p id="price" class="muted"></p>
+      <button id="go-pro" class="btn primary" type="button" data-i18n="goPro"></button>
+    </section>
+
+    <footer>
+      <p><span data-i18n="privacyNote"></span> <a id="privacy" target="_blank" rel="noopener" data-i18n="privacy"></a></p>
+    </footer>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

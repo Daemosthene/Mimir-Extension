@@ -4,6 +4,7 @@ import { browser } from "wxt/browser";
 import { apiFetch, friendlyError } from "@/lib/api";
 import { API_URL } from "@/lib/config";
 import { AcademicTextHumanizer } from "@/lib/humanizer";
+import { localizeDom, t } from "@/lib/i18n";
 import { renderMarkdown } from "@/lib/markdown";
 import { send } from "@/lib/messages";
 
@@ -20,11 +21,11 @@ async function generate(prompt: string): Promise<void> {
   const loading = $("loadingMessage");
   const { allowed } = await send({ type: "checkAccess", tool: "Generate Essay" });
   if (!allowed) {
-    status("You've used today's free prompt. Upgrade to Pro from the Mimir popup for unlimited use.");
+    status(t("editorLimit"));
     return;
   }
   loading.style.display = "block";
-  status("Generating response...");
+  status(t("generating"));
   try {
     const res = await apiFetch(API_URL, {
       method: "POST",
@@ -32,14 +33,14 @@ async function generate(prompt: string): Promise<void> {
       body: JSON.stringify({ action: "Generate Essay", text: prompt })
     });
     const data = (await res.json().catch(() => ({}))) as { result?: string; error?: string };
-    if (!res.ok || data.error) throw new Error(data.error || `Request failed (${res.status})`);
+    if (!res.ok || data.error) throw new Error(data.error || t("msgRequestFailed", res.status));
     // Rendered safely: model output is escaped before formatting.
     editor.innerHTML = renderMarkdown(data.result ?? "");
-    status("Response generated successfully");
+    status(t("editorGenerated"));
   } catch (err) {
     const message = friendlyError(err);
-    editor.textContent = `Error: ${message}`;
-    status(`Error: ${message}`);
+    editor.textContent = t("errorPrefix", message);
+    status(t("errorPrefix", message));
   } finally {
     loading.style.display = "none";
   }
@@ -48,16 +49,16 @@ async function generate(prompt: string): Promise<void> {
 function humanize(): void {
   const plain = editor.innerText.trim();
   if (!plain) {
-    status("No text to humanize. Generate or paste a response first.");
+    status(t("humanizeEmpty"));
     return;
   }
   const badge = $("humanizeStatus");
-  badge.textContent = "Humanizing text...";
+  badge.textContent = t("humanizing");
   badge.style.display = "block";
   const humanizer = new AcademicTextHumanizer({ pPassive: 0.35, pSynonym: 0.4, pTransition: 0.45 });
   editor.innerText = humanizer.humanizeText(plain, { passive: true, synonyms: true });
-  status("Text humanized");
-  badge.textContent = "✓ Text rewritten";
+  status(t("humanized"));
+  badge.textContent = `✓ ${t("humanized")}`;
   badge.style.color = "#4CAF50";
   setTimeout(() => { badge.style.display = "none"; }, 3000);
 }
@@ -65,9 +66,9 @@ function humanize(): void {
 async function copy(): Promise<void> {
   try {
     await navigator.clipboard.writeText(editor.innerText);
-    status("Text copied to clipboard!");
+    status(t("copied"));
   } catch {
-    status("Failed to copy text. Please try again or copy manually.");
+    status(t("copyFailed"));
   }
 }
 
@@ -80,7 +81,7 @@ function exportDoc(): void {
   link.download = "mimir-export.doc";
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  status("Document exported");
+  status(t("exported"));
 }
 
 function exec(command: string): void {
@@ -91,6 +92,7 @@ function exec(command: string): void {
 }
 
 function init(): void {
+  localizeDom();
   void browser.storage.local.get("promptEditorEditText").then(({ promptEditorEditText }) => {
     if (typeof promptEditorEditText === "string" && promptEditorEditText) {
       editor.innerHTML = renderMarkdown(promptEditorEditText);
@@ -101,7 +103,7 @@ function init(): void {
   $("generateBtn").addEventListener("click", () => {
     const prompt = $<HTMLTextAreaElement>("promptInput").value.trim();
     if (prompt) void generate(prompt);
-    else status("Please enter a prompt first.");
+    else status(t("promptEmpty"));
   });
   $("humanizeBtn").addEventListener("click", humanize);
   $("copyBtn").addEventListener("click", () => void copy());

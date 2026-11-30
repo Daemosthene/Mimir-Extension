@@ -5,11 +5,13 @@ import { browser } from "wxt/browser";
 import { apiFetch, friendlyError } from "@/lib/api";
 import { API_URL, EXTPAY_ID, IMAGE_URL, PRIVACY_URL } from "@/lib/config";
 import { JOB_FRESH_MS, JOB_KEY, type Job, type PageSource } from "@/lib/jobs";
+import { localizeDom, t } from "@/lib/i18n";
 import { renderMarkdown } from "@/lib/markdown";
 import { send } from "@/lib/messages";
+import { installPaletteShortcut, openPalette, type PaletteItem } from "@/lib/palette";
 import { formatPlans } from "@/lib/plans";
-import { accentFor } from "@/lib/theme";
-import { buildRequestBody, CHIP_TOOLS, isGated, LOCKED_MESSAGE } from "@/lib/tools";
+import { applyPalette } from "@/lib/theme";
+import { buildRequestBody, CHIP_TOOLS, isGated, lockedMessage, POPUP_TOOLS, TOOL_ICONS, TOOL_IDS, toolLabel } from "@/lib/tools";
 
 const extpay = ExtPay(EXTPAY_ID);
 
@@ -59,7 +61,7 @@ function renderSource(source: PageSource | null, text: string): void {
   el.replaceChildren();
   if (source?.url) {
     const label = document.createElement("span");
-    label.textContent = source.fromSelection ? "Selection from" : "Page:";
+    label.textContent = source.fromSelection ? t("selectionFrom") : t("pageLabel");
     const link = document.createElement("a");
     link.href = source.url;
     link.target = "_blank";
@@ -83,12 +85,12 @@ function renderChips(): void {
     b.type = "button";
     b.className = "chip";
     b.dataset.tool = tool;
-    b.textContent = tool;
+    b.textContent = toolLabel(tool);
     b.setAttribute("aria-pressed", String(tool === state.action));
     if (isGated(tool) && !state.isPro) {
       const lock = document.createElement("span");
       lock.className = "lock";
-      lock.setAttribute("aria-label", "Pro");
+      lock.setAttribute("aria-label", t("proOnly"));
       lock.textContent = "🔒";
       b.append(lock);
     }
@@ -98,13 +100,13 @@ function renderChips(): void {
 }
 
 function showLocked(action: string | null, message?: string): void {
-  $("locked-title").textContent = action ? `${action} is a Pro feature` : "Pro feature";
-  $("locked-msg").textContent = message || "Upgrade to Pro for unlimited use of every tool.";
+  $("locked-title").textContent = action ? t("lockedTitleTool", toolLabel(action)) : t("lockedTitle");
+  $("locked-msg").textContent = message || t("upgradePitch");
   $("locked-back").hidden = !(state.showChips && state.text);
   show("locked");
   extpay.getPlans()
     .then((plans) => {
-      if (plans.length) $("locked-price").textContent = `Mimir Pro: ${formatPlans(plans)}`;
+      if (plans.length) $("locked-price").textContent = t("proPrice", formatPlans(plans));
     })
     .catch(() => {});
 }
@@ -115,7 +117,7 @@ async function runTool(action: string, text: string): Promise<void> {
   state.controller?.abort();
   state.action = action;
   state.text = text;
-  $("result-title").textContent = action;
+  $("result-title").textContent = toolLabel(action);
   renderChips();
   show("workspace");
   setResult("", { streaming: true });
@@ -141,12 +143,12 @@ async function runTool(action: string, text: string): Promise<void> {
     if ((res.headers.get("content-type") ?? "").includes("application/json")) {
       // Errors, and tools the server doesn't stream (AI Detector, reminders)
       const data = (await res.json()) as { result?: string; error?: string };
-      if (!res.ok || data.error) setResult(data.error || `Request failed (${res.status})`, { error: true });
-      else setResult(data.result || "No result returned.");
+      if (!res.ok || data.error) setResult(data.error || t("msgRequestFailed", res.status), { error: true });
+      else setResult(data.result || t("noResult"));
       return;
     }
     if (!res.ok || !res.body) {
-      setResult(`Request failed (${res.status}). Please try again.`, { error: true });
+      setResult(t("msgRequestFailed", res.status), { error: true });
       return;
     }
 
@@ -159,10 +161,10 @@ async function runTool(action: string, text: string): Promise<void> {
       out += decoder.decode(value, { stream: true });
       setResult(out, { streaming: true });
     }
-    setResult(out || "No result returned.");
+    setResult(out || t("noResult"));
   } catch (err) {
     if ((err as Error).name === "AbortError") {
-      setResult(`${state.resultText}${state.resultText ? "\n\n" : ""}_Stopped._`);
+      setResult(`${state.resultText}${state.resultText ? "\n\n" : ""}_${t("stopped")}_`);
     } else {
       setResult(friendlyError(err), { error: true });
     }
@@ -177,7 +179,7 @@ async function runTool(action: string, text: string): Promise<void> {
 async function runGated(action: string, text: string): Promise<void> {
   if (isGated(action) && !state.isPro) {
     const { allowed } = await send({ type: "checkAccess", tool: action });
-    if (!allowed) return showLocked(action, LOCKED_MESSAGE);
+    if (!allowed) return showLocked(action, lockedMessage());
   }
   await runTool(action, text);
 }
@@ -186,12 +188,12 @@ async function uploadImage(file: File | undefined): Promise<void> {
   if (!file || !file.type.startsWith("image/")) return;
   state.action = null;
   state.showChips = false;
-  $("result-title").textContent = "Upload Image";
+  $("result-title").textContent = toolLabel("Upload Image");
   $("chips").replaceChildren();
   $("source").textContent = file.name;
   $("context").hidden = true;
   show("workspace");
-  setResult("Reading your image…", { streaming: true });
+  setResult(t("readingImage"), { streaming: true });
   setBusy(true, { canRetry: false });
 
   try {
@@ -200,10 +202,10 @@ async function uploadImage(file: File | undefined): Promise<void> {
     const res = await apiFetch(IMAGE_URL, { method: "POST", body: form });
     const data = (await res.json().catch(() => ({}))) as { error?: string; answers?: string | string[]; result?: string; ocrText?: string };
     if (res.status === 403) return showLocked("Upload Image", data.error);
-    if (!res.ok) return setResult(data.error || `Request failed (${res.status})`, { error: true });
+    if (!res.ok) return setResult(data.error || t("msgRequestFailed", res.status), { error: true });
     const out = Array.isArray(data.answers)
       ? data.answers.map((a, i) => `${i + 1}. ${a}`).join("\n")
-      : data.answers || data.result || (data.ocrText ? `Text found in image:\n\n${data.ocrText}` : "Nothing could be read from this image.");
+      : data.answers || data.result || (data.ocrText ? `${t("textFoundInImage")}\n\n${data.ocrText}` : t("nothingInImage"));
     setResult(String(out));
   } catch (err) {
     setResult(friendlyError(err), { error: true });
@@ -239,7 +241,7 @@ function handleJob(job: Job | undefined): void {
     case "message":
       state.action = null;
       state.showChips = false;
-      $("result-title").textContent = job.action || "Mimir";
+      $("result-title").textContent = job.action ? toolLabel(job.action) : "Mimir";
       $("source").replaceChildren();
       $("context").hidden = true;
       $("chips").replaceChildren();
@@ -264,7 +266,7 @@ async function refreshPro(): Promise<void> {
 
 async function applyTheme(): Promise<void> {
   const { theme } = await browser.storage.local.get("theme");
-  document.documentElement.style.setProperty("--accent", accentFor(theme));
+  applyPalette(document.documentElement, theme);
 }
 
 function wire(): void {
@@ -281,11 +283,11 @@ function wire(): void {
     const btn = $("copy-btn");
     try {
       await navigator.clipboard.writeText(state.resultText);
-      btn.textContent = "Copied";
+      btn.textContent = t("copied");
     } catch {
-      btn.textContent = "Copy failed";
+      btn.textContent = t("copyFailed");
     }
-    setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+    setTimeout(() => { btn.textContent = t("copy"); }, 1500);
   });
   $("editor-btn").addEventListener("click", async () => {
     await browser.storage.local.set({ promptEditorEditText: state.resultText });
@@ -334,8 +336,45 @@ function wire(): void {
   });
 }
 
+/** Runs a tool on the current text, or on the active tab when there's none yet. */
+async function runFromPalette(action: string): Promise<void> {
+  if (state.text && state.showChips) return runGated(action, state.text);
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id !== undefined) await send({ type: "runTool", tabId: tab.id, action });
+}
+
+function paletteItems(): PaletteItem[] {
+  const onText = Boolean(state.text && state.showChips);
+  const items: PaletteItem[] = POPUP_TOOLS.map((tool) => ({
+    id: tool.name,
+    label: toolLabel(tool.name),
+    hint: onText ? t("paletteHintThisText") : t("paletteHintThisPage"),
+    icon: TOOL_ICONS[TOOL_IDS[tool.name] ?? ""],
+    run: () => void (tool.name === "Upload Image" ? show("upload") : runFromPalette(tool.name))
+  }));
+  if (onText) items.push({ id: "ask", label: t("askLabel"), icon: "💬", run: () => $("ask-input").focus() });
+  if (state.resultText) {
+    items.push({ id: "copy", label: t("copy"), icon: "📋", run: () => $("copy-btn").click() });
+    items.push({ id: "editor", label: t("openInEditor"), icon: "✏️", run: () => $("editor-btn").click() });
+  }
+  if (state.isPro) {
+    items.push({ id: "manage", label: t("manageSubscription"), icon: "⭐", run: () => void extpay.openPaymentPage() });
+  } else {
+    items.push({ id: "pro", label: t("goPro"), icon: "⭐", run: () => void extpay.openPaymentPage() });
+    items.push({ id: "login", label: t("alreadyPaid"), icon: "🔑", run: () => void extpay.openLoginPage() });
+  }
+  return items;
+}
+
 async function init(): Promise<void> {
+  localizeDom();
   wire();
+  installPaletteShortcut(paletteItems);
+  const paletteBtn = $("palette-btn");
+  const shortcut = /Mac/i.test(navigator.platform) ? "⌘K" : "Ctrl+K";
+  $("palette-key").textContent = shortcut; // decorative; the button's name is the hidden label
+  paletteBtn.title = `${t("paletteTitle")} (${shortcut})`;
+  paletteBtn.addEventListener("click", () => openPalette(paletteItems()));
   await Promise.all([applyTheme(), refreshPro()]);
   const stored = (await browser.storage.session.get(JOB_KEY))[JOB_KEY] as Job | undefined;
   // Only pick up a job that's fresh (the panel was just opened for it).

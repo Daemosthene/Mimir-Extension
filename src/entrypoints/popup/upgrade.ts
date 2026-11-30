@@ -2,13 +2,15 @@
 import ExtPay from "extpay";
 import { EXTPAY_ID } from "@/lib/config";
 import { formatPlans } from "@/lib/plans";
+import { t } from "@/lib/i18n";
 import { byId } from "./dom";
 
 const extpay = ExtPay(EXTPAY_ID);
 
-export function showUpgrade(message = "This feature is limited to Pro users."): void {
+export function showUpgrade(message = t("upgradePitch")): void {
   byId("mimir-upgrade-modal-msg").textContent = message;
   byId("mimir-upgrade-modal").hidden = false;
+  byId("mimir-upgrade-modal-btn").focus();
 }
 
 export function initUpgrade(): void {

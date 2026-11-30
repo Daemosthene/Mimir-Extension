@@ -3,6 +3,10 @@
 Copy these into the Developer Dashboard → **Privacy practices** tab when publishing 4.1.0.
 They match what the code does as of this version — update them if data flows change.
 
+**Localized listing:** the extension ships en, es, fr, de and pt_BR, so the dashboard will ask for a
+store description per language. The manifest descriptions are in `public/_locales/*/messages.json`
+(`extDescription`).
+
 **Privacy policy URL:** `https://mimir-server-daemosthene-mimir-extension.vercel.app/privacy`
 
 ## Single purpose

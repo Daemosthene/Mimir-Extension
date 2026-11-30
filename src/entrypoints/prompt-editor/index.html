@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mimir Prompt Editor</title>
+  <title>Mimir Editor</title>
   <link rel="stylesheet" href="./editor.css">
   <style>
     body {
@@ -51,7 +51,7 @@
     }
     
     button {
-      background-color: #4287f5;
+      background-color: #3974d3; /* 4.5:1 with white text */
       color: white;
       border: none;
       border-radius: 4px;
@@ -61,6 +61,9 @@
       transition: background-color 0.3s;
     }
     
+    :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
     button:hover {
       background-color: #2e5cb8;
     }
@@ -155,54 +158,54 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Mimir Prompt Editor</h1>
-    
+  <main class="container">
+    <h1 data-i18n="editorTitle"></h1>
+
     <div id="promptSection">
-      <textarea id="promptInput" placeholder="Enter your prompt here..."></textarea>
+      <label for="promptInput" class="visually-hidden" data-i18n="editorPromptLabel"></label>
+      <textarea id="promptInput" data-i18n-placeholder="editorPromptPlaceholder"></textarea>
       <div class="button-container">
-        <button id="generateBtn">Generate Response</button>
+        <button id="generateBtn" type="button" data-i18n="generate"></button>
       </div>
     </div>
-    
-    <div id="toolbar">
-      <button id="boldBtn" title="Bold"><strong>B</strong></button>
-      <button id="italicBtn" title="Italic"><em>I</em></button>
-      <button id="underlineBtn" title="Underline"><u>U</u></button>
-      
-      <button id="alignLeftBtn" title="Align Left">⇤</button>
-      <button id="alignCenterBtn" title="Align Center">⇔</button>
-      <button id="alignRightBtn" title="Align Right">⇥</button>
-      <button id="justifyBtn" title="Justify">≡</button>
-      
-      <select id="lineSpacing">
-        <option value="1">Single</option>
-        <option value="1.5">1.5 Lines</option>
-        <option value="2">Double</option>
+
+    <div id="toolbar" role="toolbar" data-i18n-aria-label="editorToolbar">
+      <button id="boldBtn" type="button" data-i18n-title="bold" data-i18n-aria-label="bold"><strong>B</strong></button>
+      <button id="italicBtn" type="button" data-i18n-title="italic" data-i18n-aria-label="italic"><em>I</em></button>
+      <button id="underlineBtn" type="button" data-i18n-title="underline" data-i18n-aria-label="underline"><u>U</u></button>
+
+      <button id="alignLeftBtn" type="button" data-i18n-title="alignLeft" data-i18n-aria-label="alignLeft">⇤</button>
+      <button id="alignCenterBtn" type="button" data-i18n-title="alignCenter" data-i18n-aria-label="alignCenter">⇔</button>
+      <button id="alignRightBtn" type="button" data-i18n-title="alignRight" data-i18n-aria-label="alignRight">⇥</button>
+      <button id="justifyBtn" type="button" data-i18n-title="justify" data-i18n-aria-label="justify">≡</button>
+
+      <select id="lineSpacing" data-i18n-aria-label="lineSpacing">
+        <option value="1" data-i18n="spacingSingle"></option>
+        <option value="1.5" data-i18n="spacingOneHalf"></option>
+        <option value="2" data-i18n="spacingDouble"></option>
       </select>
-      
-      <button id="humanizeBtn" title="Make text less AI-detectable">🤖→🧠 Humanize</button>
-      <button id="downloadBtn" title="Download as Word Doc">💾 Export</button>
-      <button id="copyBtn" title="Copy to Clipboard">📋 Copy</button>
+
+      <button id="humanizeBtn" type="button" data-i18n-title="humanizeTitle"><span aria-hidden="true">🤖→🧠 </span><span data-i18n="humanize"></span></button>
+      <button id="downloadBtn" type="button" data-i18n-title="exportTitle"><span aria-hidden="true">💾 </span><span data-i18n="export"></span></button>
+      <button id="copyBtn" type="button" data-i18n-title="copy"><span aria-hidden="true">📋 </span><span data-i18n="copy"></span></button>
     </div>
-    
-    <!-- Replace loading message with loading wave -->
-    <div id="loadingMessage">
-      <div class="loading-wave">
+
+    <div id="loadingMessage" role="status">
+      <div class="loading-wave" aria-hidden="true">
         <div class="loading-bar"></div>
         <div class="loading-bar"></div>
         <div class="loading-bar"></div>
         <div class="loading-bar"></div>
       </div>
-      <p style="text-align: center; margin-top: 10px;">Generating response...</p>
+      <p style="text-align: center; margin-top: 10px;" data-i18n="generating"></p>
     </div>
-    
+
     <div id="humanizeStatus" role="status"></div>
-    
-    <div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Response editor"></div>
+
+    <div id="editor" contenteditable="true" role="textbox" aria-multiline="true" data-i18n-aria-label="editorLabel"></div>
     <div class="status-message" id="statusMessage" role="status" aria-live="polite"></div>
-  </div>
-  
+  </main>
+
   <script type="module" src="./main.ts"></script>
 </body>
 </html>

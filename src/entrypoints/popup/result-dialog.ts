@@ -1,18 +1,22 @@
 // The in-popup result overlay, used for Blink answers and short messages.
+import { t } from "@/lib/i18n";
 import { byId } from "./dom";
 
-export function showResult(text: string, title = "Mimir Result", { isError = false } = {}): void {
+let returnFocus: HTMLElement | null = null;
+
+export function showResult(text: string, title = "Mimir", { isError = false } = {}): void {
+  returnFocus = document.activeElement as HTMLElement | null;
   byId("resultPopupText").textContent = text;
-  const header = document.querySelector(".result-header-title");
-  if (header) header.textContent = title;
+  byId("resultTitle").textContent = title;
   byId("resultCopyBtn").style.display = isError || !text.trim() ? "none" : "inline-block";
   const overlay = byId("resultPopup");
   overlay.style.display = "flex";
-  overlay.focus();
+  byId("resultCloseBtn").focus();
 }
 
 export function hideResult(): void {
   byId("resultPopup").style.display = "none";
+  returnFocus?.focus?.();
 }
 
 export function initResultDialog(): void {
@@ -41,7 +45,7 @@ export function initResultDialog(): void {
       ok = false;
     }
     const original = copyBtn.textContent;
-    copyBtn.textContent = ok ? "Copied!" : "Failed";
+    copyBtn.textContent = ok ? t("copied") : t("copyFailed");
     copyBtn.style.backgroundColor = ok ? "#4CAF50" : "#f44336";
     setTimeout(() => {
       copyBtn.textContent = original;

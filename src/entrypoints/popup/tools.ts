@@ -3,9 +3,18 @@
 import { browser } from "wxt/browser";
 import { openSidePanel } from "@/lib/jobs";
 import { send } from "@/lib/messages";
-import { POPUP_TOOLS } from "@/lib/tools";
+import { POPUP_TOOLS, toolDescription, toolLabel } from "@/lib/tools";
 import { byId } from "./dom";
 import type { ActiveTab } from "./main";
+
+/** Must run inside a click/key event: opens the side panel before anything async. */
+export function runToolInPanel(tab: ActiveTab | null, action: string): void {
+  if (!tab) return;
+  const opening = openSidePanel(tab.windowId);
+  void opening
+    .then(() => send({ type: "runTool", tabId: tab.tabId, action }))
+    .finally(() => window.close());
+}
 
 export function renderTools(getTab: () => ActiveTab | null): void {
   const list = byId("buttons");
@@ -19,23 +28,14 @@ export function renderTools(getTab: () => ActiveTab | null): void {
     const button = document.createElement("button");
     button.className = "action-button";
     button.type = "button";
-    button.textContent = tool.name;
+    button.textContent = toolLabel(tool.name);
     button.dataset.action = tool.name;
-    button.title = tool.description;
-
-    button.addEventListener("click", () => {
-      const tab = getTab();
-      if (!tab) return;
-      // Open first, synchronously, while Chrome still counts this as the user's click.
-      const opening = openSidePanel(tab.windowId);
-      void opening
-        .then(() => send({ type: "runTool", tabId: tab.tabId, action: tool.name }))
-        .finally(() => window.close());
-    });
+    button.title = toolDescription(tool.name);
+    button.addEventListener("click", () => runToolInPanel(getTab(), tool.name));
 
     const description = document.createElement("div");
     description.className = "description";
-    description.textContent = tool.description;
+    description.textContent = toolDescription(tool.name);
 
     header.appendChild(button);
     wrapper.append(header, description);

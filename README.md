@@ -11,6 +11,10 @@ and quiz yourself, with results in Chrome's side panel.
 - **Keyboard shortcuts:** `Ctrl+Shift+1` Summarize, `2` Explain Like I'm 5, `3` Citation Finder, `4` Translate.
 - **Toolbar popup:** every tool, **Blink** (a quick one-line answer), **Enter Prompt**, the prompt editor, bubble mode, and the theme setting.
 - **Side panel:** re-run another tool on the same text, ask follow-up questions, upload an image, copy the result, or open it in the editor.
+- **Command palette:** `Ctrl+K` (`⌘K` on Mac) in the popup or side panel runs any tool or command by name.
+- **Bubble mode:** a small floating toolbox on the page itself.
+- **Languages:** English, Spanish, French, German and Brazilian Portuguese (follows Chrome's language).
+- First install opens a short welcome page.
 
 ### Free and Pro
 
@@ -39,8 +43,15 @@ npm run zip          # store-ready zip
 
 ```bash
 npm run check        # typecheck + lint + unit tests
-npm run test:e2e     # builds to a temp folder and drives the real extension in Chromium
+npm run test:e2e     # builds to a temp folder and drives the real extension in Chromium,
+                     # including an axe-core accessibility audit of every page
 ```
+
+### Strings and translations
+
+Edit `scripts/locales.py` (every language must have every key), then run
+`python scripts/locales.py`. The non-English strings are first-pass translations: have a native
+speaker review them before relying on them in the store listing.
 
 The end-to-end test mocks Mimir's server and ExtensionPay, so it never touches real services.
 It needs a Playwright Chromium (`npx playwright install chromium`), or set `CHROME_EXE` to a
@@ -52,13 +63,16 @@ Chromium build.
 src/
   entrypoints/
     background.ts          service worker: context menu, shortcuts, Pro status, proxy for the bubble
+    bubble.ts              injected on demand by the popup → src/bubble/ui.ts
     extpay.content.ts      ExtensionPay's purchase notification (extensionpay.com only)
     popup/                 toolbar popup (tools, Blink, Enter Prompt, settings, upgrade)
     sidepanel/             results, chips, follow-ups, image upload
     prompt-editor/         rich-text editor with humanizer and .doc export
-  lib/                     shared, unit-tested modules (api, tools, markdown, usage, plans, humanizer, …)
-  bubble/bubble.ts         floating in-page bubble (injected; legacy code, untyped)
-public/                    icons (one set per theme) and fonts, copied as-is
+    welcome/               first-install onboarding page
+  lib/                     shared, unit-tested modules (api, tools, markdown, i18n, palette, theme, …)
+  bubble/ui.ts             floating in-page toolbox (Shadow DOM, keyboard accessible)
+public/                    icons (one set per theme), fonts, _locales (generated)
+scripts/locales.py         source of truth for UI strings → public/_locales/*/messages.json
 tests/unit/                Vitest
 tests/e2e/                 Playwright
 docs/chrome-web-store.md   privacy-practices answers for the Web Store listing

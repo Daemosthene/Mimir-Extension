@@ -1,38 +1,65 @@
 // @vitest-environment happy-dom
-// The bubble is injected into web pages, so model output must never become HTML there.
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { createDetachedBubble } from "@/bubble/bubble";
+// The bubble runs inside web pages, so model output must never become HTML there.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeBrowser } from "wxt/testing/fake-browser";
+import { BUBBLE_HOST_ID, mountBubble } from "@/bubble/ui";
 
 const MALICIOUS = '<img src=x onerror="window.__pwned=1">Answer & more';
+type Reply = (msg: { type: string }) => unknown;
 
-function stubChrome(result: string) {
-  const sendMessage = vi.fn((_msg: unknown, cb: (r: unknown) => void) => cb({ success: true, data: { result } }));
-  vi.stubGlobal("chrome", {
-    storage: { local: { get: (_k: string, cb: (v: object) => void) => cb({ theme: "default" }) } },
-    runtime: { onMessage: { addListener: () => {} }, sendMessage, lastError: undefined }
-  });
-  return sendMessage;
+function mockBackground(reply: Reply) {
+  return vi.spyOn(fakeBrowser.runtime, "sendMessage").mockImplementation((async (msg: { type: string }) => reply(msg)) as never);
 }
+const flush = () => new Promise((r) => setTimeout(r, 0));
+const shadow = () => document.getElementById(BUBBLE_HOST_ID)!.shadowRoot!;
 
+beforeEach(() => {
+  fakeBrowser.reset();
+  document.body.innerHTML = "<p id=t>The mitochondria is the powerhouse of the cell.</p>";
+});
 afterEach(() => {
-  vi.unstubAllGlobals();
-  document.body.innerHTML = "";
+  vi.restoreAllMocks();
+  document.getElementById(BUBBLE_HOST_ID)?.remove();
 });
 
-describe("createDetachedBubble", () => {
-  it("shows model output as text, not HTML", async () => {
-    const sendMessage = stubChrome(MALICIOUS);
-    document.body.innerHTML = "<p>The mitochondria is the powerhouse of the cell.</p>";
-    createDetachedBubble();
+describe("bubble", () => {
+  it("renders 13 labelled tool buttons in a shadow root", () => {
+    mountBubble();
+    const buttons = shadow().querySelectorAll<HTMLButtonElement>(".tool");
+    expect(buttons).toHaveLength(13);
+    for (const b of buttons) expect(b.getAttribute("aria-label")).toBeTruthy();
+  });
 
-    const button = document.querySelector<HTMLElement>('.bubble-tool-btn[data-tool="Summarize"]');
-    expect(button).toBeTruthy();
-    button!.click();
-    await new Promise((r) => setTimeout(r, 0));
+  it("shows model output as text, never as HTML", async () => {
+    const calls = mockBackground((msg) => (msg.type === "checkAccess" ? { allowed: true } : { success: true, data: { result: MALICIOUS } }));
+    mountBubble();
+    shadow().querySelector<HTMLButtonElement>('[data-tool="Summarize"]')!.click();
+    await flush();
+    await flush();
 
-    expect(sendMessage).toHaveBeenCalled();
-    const bubble = document.getElementById("mimir-detached-bubble")!;
-    expect(bubble.querySelector("img")).toBeNull();
-    expect(bubble.textContent).toContain('<img src=x onerror="window.__pwned=1">Answer & more');
+    type Sent = { type: string; payload?: { body: { text: string } } };
+    const proxied = calls.mock.calls.map(([m]) => m as unknown as Sent).find((m) => m.type === "proxy_api_request");
+    expect(proxied?.payload?.body.text).toContain("mitochondria");
+    const body = shadow().querySelector('[data-ref="body"]')!;
+    expect(body.querySelector("img")).toBeNull();
+    expect(body.textContent).toContain('<img src=x onerror="window.__pwned=1">Answer & more');
+  });
+
+  it("offers an upgrade when the server says the free use is spent", async () => {
+    mockBackground((msg) => (msg.type === "checkAccess" ? { allowed: true } : { success: false, status: 403, error: "Limited" }));
+    mountBubble();
+    shadow().querySelector<HTMLButtonElement>('[data-tool="Turn Professional"]')!.click();
+    await flush();
+    await flush();
+    expect(shadow().querySelector<HTMLButtonElement>('[data-act="upgrade"]')!.hidden).toBe(false);
+  });
+
+  it("toggles closed when injected again, and closes on Escape", () => {
+    mountBubble();
+    mountBubble();
+    expect(document.getElementById(BUBBLE_HOST_ID)).toBeNull();
+    mountBubble();
+    shadow().querySelector(".card")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
+    expect(document.getElementById(BUBBLE_HOST_ID)).toBeNull();
   });
 });

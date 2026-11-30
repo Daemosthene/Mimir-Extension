@@ -1,5 +1,5 @@
 // Applies the accent colour to the popup, including the white/black special cases.
-import { accentFor } from "@/lib/theme";
+import { paletteFor } from "@/lib/theme";
 
 const TEXT_SELECTORS = "body, h2, .label, .settings-title, #tagline, #openSettings, .back-button";
 const BUTTON_SELECTORS = ".action-button, #enterPromptBtn, #editTextBtn, #bubbleModeBtn, #generatePromptBtn, #cancelPromptBtn";
@@ -10,16 +10,21 @@ function style(selector: string, apply: (el: HTMLElement) => void): void {
 }
 
 export function applyPopupTheme(theme: unknown): void {
-  const color = accentFor(theme);
+  // Accessible variants of the theme colour (see paletteFor): buttons use `fill` with
+  // `onFill` text; accent-coloured text uses `text`. Both meet WCAG AA.
+  const { accent, fill, onFill, text } = paletteFor(theme);
   const root = document.documentElement.style;
-  root.setProperty("--accent-color", color);
+  root.setProperty("--accent-color", fill);
+  root.setProperty("--accent-fill", fill);
+  root.setProperty("--on-accent", onFill);
+  root.setProperty("--accent-text", text);
 
-  const isWhite = color === "#ffffff";
-  const isBlack = color === "#000000";
-  root.setProperty("--text-color", isWhite || isBlack ? "#ffffff" : color);
+  const isWhite = accent === "#ffffff";
+  const isBlack = accent === "#000000";
+  root.setProperty("--text-color", isWhite || isBlack ? "#ffffff" : text);
 
-  const textColor = isWhite || isBlack ? "#ffffff" : color;
-  const buttonText = isWhite ? "#000000" : "#ffffff";
+  const textColor = isWhite || isBlack ? "#ffffff" : text;
+  const buttonText = onFill;
   const buttonBorder = isBlack ? "1px solid #ffffff" : "none";
 
   style(TEXT_SELECTORS, (el) => { el.style.color = textColor; });

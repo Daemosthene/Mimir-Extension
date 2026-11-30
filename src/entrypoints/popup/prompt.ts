@@ -2,7 +2,8 @@
 import { browser } from "wxt/browser";
 import { openSidePanel, postJob } from "@/lib/jobs";
 import { send } from "@/lib/messages";
-import { LOCKED_MESSAGE, promptAction } from "@/lib/tools";
+import { t } from "@/lib/i18n";
+import { lockedMessage, promptAction } from "@/lib/tools";
 import { byId } from "./dom";
 import type { ActiveTab } from "./main";
 import { showResult } from "./result-dialog";
@@ -42,7 +43,7 @@ export function initPrompt(getTab: () => ActiveTab | null): void {
   byId("generatePromptBtn").addEventListener("click", () => {
     const text = input.value.trim();
     if (!text) {
-      showResult("Please enter a prompt before generating a response.", "Enter Prompt", { isError: true });
+      showResult(t("promptEmpty"), t("tool_enterPrompt"), { isError: true });
       return;
     }
     const tab = getTab();
@@ -52,7 +53,7 @@ export function initPrompt(getTab: () => ActiveTab | null): void {
       const { allowed } = await send({ type: "checkAccess", tool: "Enter Prompt" });
       await postJob(allowed
         ? { kind: "prompt", action: promptAction(text), text }
-        : { kind: "locked", action: "Enter Prompt", message: LOCKED_MESSAGE });
+        : { kind: "locked", action: "Enter Prompt", message: lockedMessage() });
       window.close();
     })();
   });
