@@ -475,5 +475,149 @@
   },
   "welcomeProBody": {
     "message": "Resumir, explicar, definir e traduzir são grátis. O Pro libera todas as ferramentas sem limites, incluindo revisão socrática, flashcards, fontes e perguntas sobre imagens."
+  },
+  "tool_chat": {
+    "message": "Conversar com esta página"
+  },
+  "tool_rewrite": {
+    "message": "Reescrever"
+  },
+  "menuChat": {
+    "message": "Conversar com esta página"
+  },
+  "menuRewrite": {
+    "message": "Reescrever com o Mimir"
+  },
+  "rewrite_professional": {
+    "message": "Deixar mais profissional"
+  },
+  "rewrite_grammar": {
+    "message": "Corrigir ortografia e gramática"
+  },
+  "rewrite_shorter": {
+    "message": "Deixar mais curto"
+  },
+  "rewrite_friendlier": {
+    "message": "Deixar mais simpático"
+  },
+  "rewriteSelectFirst": {
+    "message": "Selecione o texto que o Mimir deve reescrever e tente de novo."
+  },
+  "rewriteWorking": {
+    "message": "O Mimir está reescrevendo seu texto…"
+  },
+  "rewriteDone": {
+    "message": "Reescrito. Pressione Ctrl+Z para desfazer."
+  },
+  "rewriteMoved": {
+    "message": "A seleção mudou enquanto o Mimir trabalhava, então nada foi substituído. Copie a reescrita:"
+  },
+  "chatTitle": {
+    "message": "Conversa"
+  },
+  "chatHint": {
+    "message": "Pergunte qualquer coisa sobre esta página. O Mimir responde com base no conteúdo dela."
+  },
+  "chatLabel": {
+    "message": "Conversa"
+  },
+  "engineSetting": {
+    "message": "Processamento de IA"
+  },
+  "engineAuto": {
+    "message": "Automático (neste dispositivo quando possível)"
+  },
+  "engineDeviceOnly": {
+    "message": "Somente neste dispositivo"
+  },
+  "engineCloudOnly": {
+    "message": "Sempre na nuvem do Mimir"
+  },
+  "engineHelp": {
+    "message": "A IA no dispositivo usa o modelo integrado do Chrome: é grátis e seu texto nunca sai do seu computador. Ela cuida de Resumir, Explicar, Traduzir, Definição e da conversa sobre a página; as outras ferramentas usam a nuvem do Mimir."
+  },
+  "engineDevice": {
+    "message": "Neste dispositivo"
+  },
+  "engineDeviceShort": {
+    "message": "no dispositivo"
+  },
+  "engineDeviceTitle": {
+    "message": "Processado pela IA integrada do Chrome. Este texto não saiu do seu computador."
+  },
+  "engineCloud": {
+    "message": "Nuvem"
+  },
+  "engineCloudTitle": {
+    "message": "Processado pelo servidor do Mimir."
+  },
+  "deviceReady": {
+    "message": "A IA no dispositivo está pronta: as ferramentas gratuitas rodam com privacidade neste computador."
+  },
+  "deviceDownloadable": {
+    "message": "A IA no dispositivo está disponível para este computador. Baixe para usar as ferramentas gratuitas com privacidade."
+  },
+  "deviceDownloading": {
+    "message": "Baixando a IA no dispositivo…"
+  },
+  "deviceUnsupported": {
+    "message": "A IA no dispositivo não está disponível neste computador, então o Mimir usa a nuvem."
+  },
+  "deviceNotDownloaded": {
+    "message": "A IA no dispositivo ainda não foi baixada."
+  },
+  "deviceDownload": {
+    "message": "Baixar IA no dispositivo"
+  },
+  "history": {
+    "message": "Histórico"
+  },
+  "historySearch": {
+    "message": "Pesquisar no histórico"
+  },
+  "historyEmpty": {
+    "message": "Nada salvo ainda. Seus resultados aparecerão aqui."
+  },
+  "historyOff": {
+    "message": "Salvar o histórico está desativado nas Configurações."
+  },
+  "historyClear": {
+    "message": "Limpar histórico"
+  },
+  "historyClearConfirm": {
+    "message": "Excluir todos os resultados salvos? Isso não pode ser desfeito."
+  },
+  "historyCleared": {
+    "message": "Histórico limpo"
+  },
+  "historyDeleteItem": {
+    "message": "Excluir $1"
+  },
+  "historyExport": {
+    "message": "Exportar tudo"
+  },
+  "historySave": {
+    "message": "Salvar histórico"
+  },
+  "historyHelp": {
+    "message": "Os resultados ficam salvos só neste navegador, nunca no servidor do Mimir."
+  },
+  "exportMarkdown": {
+    "message": "Baixar como Markdown"
+  },
+  "exportCopyMarkdown": {
+    "message": "Copiar como Markdown"
+  },
+  "exportAnki": {
+    "message": "Baixar para o Anki"
+  },
+  "mdSource": {
+    "message": "Fonte"
+  },
+  "mdYou": {
+    "message": "Você"
+  },
+  "youtubeTranscriptOf": {
+    "message": "Transcrição: $1"
   }
 }

@@ -973,6 +973,15 @@ button.icon { background: none; border: 0; padding: 4px; color: var(--accent-tex
   padding: 0 4px; font: 11px ui-monospace, monospace; color: #ddd;
 }
 
+/* ---- Settings: AI processing, history ---- */
+.setting-help { font-size: 12px; color: #b8b8b8; margin: 4px 0 8px; font-family: sans-serif; line-height: 1.4; }
+.setting-button {
+  background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; padding: 5px 10px;
+  cursor: pointer; font-size: 12px; margin-bottom: 6px;
+}
+.toggle { width: 18px; height: 18px; accent-color: var(--accent-color); }
+#deviceProgress { width: 100%; accent-color: var(--accent-color); }
+
 /* ---- Accessibility ---- */
 :focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
 .action-button:focus-visible, .top-button:focus-visible { outline-color: #fff; }

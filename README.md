@@ -11,6 +11,15 @@ and quiz yourself, with results in Chrome's side panel.
 - **Keyboard shortcuts:** `Ctrl+Shift+1` Summarize, `2` Explain Like I'm 5, `3` Citation Finder, `4` Translate.
 - **Toolbar popup:** every tool, **Blink** (a quick one-line answer), **Enter Prompt**, the prompt editor, bubble mode, and the theme setting.
 - **Side panel:** re-run another tool on the same text, ask follow-up questions, upload an image, copy the result, or open it in the editor.
+- **Chat with the page:** right-click → **Mimir Tools → Chat with this page**, or ask follow-ups under any result.
+- **On-device AI:** where Chrome's built-in model is available, Summarize, Explain, Translate, Definition and page
+  chat run on the user's computer: free for them, zero cost for us, and the text never leaves the device. Settings →
+  *AI processing* chooses Automatic, Only on this device, or Always cloud.
+- **History:** recent results are saved locally and searchable (🕘 in the side panel); can be turned off or cleared.
+- **Export:** any result as Markdown (download or copy); flashcards as an Anki import file; all history as Markdown.
+- **Rewrite with Mimir:** right-click selected text in any text box → professional, fix grammar, shorter, or
+  friendlier. Replaced in place; `Ctrl+Z` undoes it.
+- **YouTube:** on a video, tools use its captions instead of the page's text.
 - **Command palette:** `Ctrl+K` (`⌘K` on Mac) in the popup or side panel runs any tool or command by name.
 - **Bubble mode:** a small floating toolbox on the page itself.
 - **Languages:** English, Spanish, French, German and Brazilian Portuguese (follows Chrome's language).
@@ -69,7 +78,9 @@ src/
     sidepanel/             results, chips, follow-ups, image upload
     prompt-editor/         rich-text editor with humanizer and .doc export
     welcome/               first-install onboarding page
-  lib/                     shared, unit-tested modules (api, tools, markdown, i18n, palette, theme, …)
+  lib/                     shared, unit-tested modules (api, tools, markdown, i18n, palette, theme, history,
+                           export, youtube, rewrite, …)
+  lib/ai/                  engine.ts picks on-device (ondevice.ts) or cloud (cloud.ts) per request
   bubble/ui.ts             floating in-page toolbox (Shadow DOM, keyboard accessible)
 public/                    icons (one set per theme), fonts, _locales (generated)
 scripts/locales.py         source of truth for UI strings → public/_locales/*/messages.json

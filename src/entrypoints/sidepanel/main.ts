@@ -1,17 +1,27 @@
 // Mimir's side panel. Jobs arrive from the background (context menu, shortcuts,
-// popup) through chrome.storage.session.
+// popup) through chrome.storage.session. Tools run on-device when possible
+// (see lib/ai/engine.ts), otherwise on Mimir's server.
 import ExtPay from "extpay";
 import { browser } from "wxt/browser";
+import { runAction, runChat, type RunOutcome } from "@/lib/ai/engine";
+import { downloadDeviceModels, getEngineMode, overallDeviceStatus, type DeviceStatus } from "@/lib/ai/ondevice";
 import { apiFetch, friendlyError } from "@/lib/api";
-import { API_URL, EXTPAY_ID, IMAGE_URL, PRIVACY_URL } from "@/lib/config";
-import { JOB_FRESH_MS, JOB_KEY, type Job, type PageSource } from "@/lib/jobs";
+import { EXTPAY_ID, IMAGE_URL, PRIVACY_URL } from "@/lib/config";
+import { downloadText, parseFlashcards, slugify, toAnkiFile, toMarkdown } from "@/lib/export";
+import {
+  addHistory, clearHistory, deleteHistory, historyEnabled, HISTORY_KEY, listHistory, searchHistory, updateHistory,
+  type ChatMessage, type Engine, type HistoryEntry
+} from "@/lib/history";
 import { localizeDom, t } from "@/lib/i18n";
+import { JOB_FRESH_MS, JOB_KEY, type Job, type PageSource } from "@/lib/jobs";
 import { renderMarkdown } from "@/lib/markdown";
 import { send } from "@/lib/messages";
 import { installPaletteShortcut, openPalette, type PaletteItem } from "@/lib/palette";
 import { formatPlans } from "@/lib/plans";
 import { applyPalette } from "@/lib/theme";
-import { buildRequestBody, CHIP_TOOLS, isGated, lockedMessage, POPUP_TOOLS, TOOL_ICONS, TOOL_IDS, toolLabel } from "@/lib/tools";
+import { CHIP_TOOLS, isGated, lockedMessage, POPUP_TOOLS, TOOL_ICONS, TOOL_IDS, toolLabel } from "@/lib/tools";
+import { takeFreeUse } from "@/lib/usage";
+import { entryTitle, renderHistoryList } from "./history-view";
 
 const extpay = ExtPay(EXTPAY_ID);
 
@@ -21,37 +31,61 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   return el as T;
 };
 
-type Section = "empty" | "workspace" | "upload" | "locked";
+type Section = "empty" | "workspace" | "upload" | "locked" | "history";
 
-const state: {
-  job: Job | null;
-  action: string | null;
-  text: string;
-  resultText: string;
-  controller: AbortController | null;
-  isPro: boolean;
-  showChips: boolean;
-} = { job: null, action: null, text: "", resultText: "", controller: null, isPro: false, showChips: false };
+const state = {
+  job: null as Job | null,
+  section: "empty" as Section,
+  /** Tool shown in the result card (null for chat-only or messages). */
+  action: null as string | null,
+  /** The page text / selection everything runs on. */
+  text: "",
+  source: null as PageSource | null,
+  resultText: "",
+  engine: null as Engine | null,
+  messages: [] as ChatMessage[],
+  historyId: null as string | null,
+  controller: null as AbortController | null,
+  isPro: false,
+  showChips: false,
+  /** Last section before opening history, to return to. */
+  previous: "empty" as Section
+};
 
 // ---------------------------------------------------------------- rendering
 
 function show(section: Section): void {
-  for (const id of ["empty", "workspace", "upload", "locked"] as const) $(id).hidden = id !== section;
-  $("ask-bar").hidden = section !== "workspace" || !state.showChips;
+  state.section = section;
+  for (const id of ["empty", "workspace", "upload", "locked", "history"] as const) $(id).hidden = id !== section;
+  $("ask-bar").hidden = section !== "workspace" || !state.text;
+  $("history-btn").setAttribute("aria-pressed", String(section === "history"));
 }
 
 function setResult(text: string, { streaming = false, error = false } = {}): void {
-  state.resultText = text;
+  state.resultText = error ? "" : text;
   const el = $("result");
   el.innerHTML = renderMarkdown(text);
   el.classList.toggle("streaming", streaming);
   el.classList.toggle("error", error);
 }
 
+function setEngineBadge(engine: Engine | null): void {
+  state.engine = engine;
+  const badge = $("engine-badge");
+  badge.hidden = !engine;
+  if (!engine) return;
+  badge.textContent = engine === "device" ? t("engineDevice") : t("engineCloud");
+  badge.title = engine === "device" ? t("engineDeviceTitle") : t("engineCloudTitle");
+  badge.classList.toggle("device", engine === "device");
+}
+
 function setBusy(busy: boolean, { canRetry = true } = {}): void {
+  const hasResult = !busy && Boolean(state.resultText);
   $("stop-btn").hidden = !busy;
-  $("copy-btn").hidden = busy || !state.resultText;
-  $("editor-btn").hidden = busy || !state.resultText;
+  $("copy-btn").hidden = !hasResult;
+  $("editor-btn").hidden = !hasResult;
+  $("export").hidden = !hasResult;
+  $("export-anki").hidden = !(hasResult && state.action === "Flashcard Generator" && parseFlashcards(state.resultText).length > 0);
   $("retry-btn").hidden = busy || !canRetry || !state.action;
   for (const chip of $("chips").querySelectorAll("button")) chip.disabled = busy;
 }
@@ -69,7 +103,7 @@ function renderSource(source: PageSource | null, text: string): void {
     link.textContent = source.title || source.url;
     el.append(label, link);
   }
-  $("context").hidden = false;
+  $("context").hidden = !text;
   ($("context") as HTMLDetailsElement).open = false;
   $("context-text").textContent = text.length > 4000 ? `${text.slice(0, 4000)}…` : text;
 }
@@ -99,10 +133,29 @@ function renderChips(): void {
   }));
 }
 
+function renderThread(streamingText?: string): void {
+  const thread = $("thread");
+  const nodes = state.messages.map((m) => {
+    const div = document.createElement("div");
+    div.className = `msg ${m.role}`;
+    if (m.role === "user") div.textContent = m.content;
+    else div.innerHTML = renderMarkdown(m.content);
+    return div;
+  });
+  if (streamingText !== undefined) {
+    const div = document.createElement("div");
+    div.className = "msg assistant streaming";
+    div.innerHTML = renderMarkdown(streamingText);
+    nodes.push(div);
+  }
+  thread.replaceChildren(...nodes);
+  thread.lastElementChild?.scrollIntoView({ block: "nearest" });
+}
+
 function showLocked(action: string | null, message?: string): void {
   $("locked-title").textContent = action ? t("lockedTitleTool", toolLabel(action)) : t("lockedTitle");
   $("locked-msg").textContent = message || t("upgradePitch");
-  $("locked-back").hidden = !(state.showChips && state.text);
+  $("locked-back").hidden = !state.text;
   show("locked");
   extpay.getPlans()
     .then((plans) => {
@@ -111,88 +164,171 @@ function showLocked(action: string | null, message?: string): void {
     .catch(() => {});
 }
 
+/** Resets the workspace for new text (a tool run or a chat). */
+function openWorkspace(text: string, source: PageSource | null, { chips = true, chatOnly = false } = {}): void {
+  state.controller?.abort();
+  state.text = text;
+  state.source = source;
+  state.messages = [];
+  state.historyId = null;
+  state.showChips = chips;
+  state.action = null;
+  renderSource(source, text);
+  renderChips();
+  renderThread();
+  $("result-card").hidden = chatOnly;
+  $("chat-hint").hidden = !chatOnly;
+  setResult("");
+  setEngineBadge(null);
+  $("device-retry").hidden = true;
+  show("workspace");
+}
+
 // ------------------------------------------------------------ running tools
+
+function deviceMessage(status: DeviceStatus | "error"): string {
+  return status === "downloadable" || status === "downloading" ? t("deviceNotDownloaded") : t("deviceUnsupported");
+}
 
 async function runTool(action: string, text: string): Promise<void> {
   state.controller?.abort();
+  const controller = new AbortController();
+  state.controller = controller;
   state.action = action;
   state.text = text;
+  state.messages = [];
+  state.historyId = null;
+  renderThread();
+  $("result-card").hidden = false;
+  $("chat-hint").hidden = true;
+  $("device-retry").hidden = true;
   $("result-title").textContent = toolLabel(action);
   renderChips();
   show("workspace");
   setResult("", { streaming: true });
+  setEngineBadge(null);
   setBusy(true);
 
-  const controller = new AbortController();
-  state.controller = controller;
-
+  let outcome: RunOutcome;
   try {
-    const res = await apiFetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(buildRequestBody(action, text, { stream: true })),
-      signal: controller.signal
+    outcome = await runAction(action, text, {
+      signal: controller.signal,
+      onChunk: (full) => { if (state.controller === controller) setResult(full, { streaming: true }); }
     });
-
-    if (res.status === 403) {
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      showLocked(action, data.error);
-      return;
-    }
-
-    if ((res.headers.get("content-type") ?? "").includes("application/json")) {
-      // Errors, and tools the server doesn't stream (AI Detector, reminders)
-      const data = (await res.json()) as { result?: string; error?: string };
-      if (!res.ok || data.error) setResult(data.error || t("msgRequestFailed", res.status), { error: true });
-      else setResult(data.result || t("noResult"));
-      return;
-    }
-    if (!res.ok || !res.body) {
-      setResult(t("msgRequestFailed", res.status), { error: true });
-      return;
-    }
-
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let out = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      out += decoder.decode(value, { stream: true });
-      setResult(out, { streaming: true });
-    }
-    setResult(out || t("noResult"));
   } catch (err) {
     if ((err as Error).name === "AbortError") {
-      setResult(`${state.resultText}${state.resultText ? "\n\n" : ""}_${t("stopped")}_`);
+      if (state.controller === controller) setResult(`${state.resultText}${state.resultText ? "\n\n" : ""}_${t("stopped")}_`);
     } else {
       setResult(friendlyError(err), { error: true });
     }
-  } finally {
-    if (state.controller === controller) state.controller = null;
-    $("result").classList.remove("streaming");
-    setBusy(false);
+    finishRun(controller);
+    return;
   }
+  if (state.controller !== controller) return; // superseded
+
+  switch (outcome.status) {
+    case "ok":
+      setResult(outcome.text || t("noResult"));
+      setEngineBadge(outcome.engine);
+      if (outcome.text) {
+        const entry = await addHistory({ action, input: text, result: outcome.text, source: state.source, engine: outcome.engine });
+        state.historyId = entry?.id ?? null;
+      }
+      break;
+    case "locked":
+      finishRun(controller);
+      return showLocked(action, outcome.message || lockedMessage());
+    case "error":
+      setResult(outcome.message, { error: true });
+      setEngineBadge(outcome.engine);
+      break;
+    case "device-required":
+      setResult(deviceMessage(outcome.deviceStatus), { error: true });
+      $("device-retry").hidden = outcome.deviceStatus !== "downloadable";
+      break;
+  }
+  finishRun(controller);
+}
+
+function finishRun(controller: AbortController): void {
+  if (state.controller === controller) state.controller = null;
+  $("result").classList.remove("streaming");
+  setBusy(false);
 }
 
 /** Re-runs from the panel count against the same free-use limit as the menu. */
 async function runGated(action: string, text: string): Promise<void> {
   if (isGated(action) && !state.isPro) {
-    const { allowed } = await send({ type: "checkAccess", tool: action });
-    if (!allowed) return showLocked(action, lockedMessage());
+    if (!(await takeFreeUse(action))) return showLocked(action, lockedMessage());
   }
   await runTool(action, text);
 }
 
+/** A follow-up question about the page (and the result shown, if any). */
+async function ask(question: string): Promise<void> {
+  state.controller?.abort();
+  const controller = new AbortController();
+  state.controller = controller;
+  const prior = [...state.messages];
+  state.messages.push({ role: "user", content: question });
+  renderThread("");
+  $("stop-btn").hidden = false;
+
+  const context = state.resultText && state.action
+    ? `${state.text}\n\n(${toolLabel(state.action)} result shown to the user:)\n${state.resultText}`
+    : state.text;
+  const finish = () => {
+    if (state.controller === controller) state.controller = null;
+    $("stop-btn").hidden = true;
+  };
+
+  let outcome: RunOutcome;
+  try {
+    outcome = await runChat(context, prior, question, {
+      signal: controller.signal,
+      onChunk: (full) => { if (state.controller === controller) renderThread(full); },
+      allowCloud: async () => state.isPro || (await takeFreeUse("Enter Prompt"))
+    });
+  } catch (err) {
+    const stopped = (err as Error).name === "AbortError";
+    state.messages.push({ role: "assistant", content: stopped ? `_${t("stopped")}_` : friendlyError(err) });
+    renderThread();
+    finish();
+    return;
+  }
+
+  switch (outcome.status) {
+    case "ok":
+      state.messages.push({ role: "assistant", content: outcome.text || t("noResult") });
+      if (state.historyId) {
+        await updateHistory(state.historyId, { messages: state.messages });
+      } else {
+        const entry = await addHistory({ action: "Chat", input: state.text, result: state.resultText, source: state.source, engine: outcome.engine, messages: state.messages });
+        state.historyId = entry?.id ?? null;
+      }
+      break;
+    case "locked":
+      state.messages.pop();
+      renderThread();
+      finish();
+      return showLocked("Enter Prompt", outcome.message || lockedMessage());
+    case "error":
+      state.messages.push({ role: "assistant", content: outcome.message });
+      break;
+    case "device-required":
+      state.messages.push({ role: "assistant", content: deviceMessage(outcome.deviceStatus) });
+      break;
+  }
+  renderThread();
+  finish();
+}
+
 async function uploadImage(file: File | undefined): Promise<void> {
   if (!file || !file.type.startsWith("image/")) return;
-  state.action = null;
-  state.showChips = false;
+  openWorkspace("", null, { chips: false });
+  state.action = "Upload Image";
   $("result-title").textContent = toolLabel("Upload Image");
-  $("chips").replaceChildren();
   $("source").textContent = file.name;
-  $("context").hidden = true;
-  show("workspace");
   setResult(t("readingImage"), { streaming: true });
   setBusy(true, { canRetry: false });
 
@@ -207,12 +343,91 @@ async function uploadImage(file: File | undefined): Promise<void> {
       ? data.answers.map((a, i) => `${i + 1}. ${a}`).join("\n")
       : data.answers || data.result || (data.ocrText ? `${t("textFoundInImage")}\n\n${data.ocrText}` : t("nothingInImage"));
     setResult(String(out));
+    setEngineBadge("cloud");
+    await addHistory({ action: "Upload Image", input: file.name, result: String(out), source: null, engine: "cloud" });
   } catch (err) {
     setResult(friendlyError(err), { error: true });
   } finally {
     $("result").classList.remove("streaming");
     setBusy(false, { canRetry: false });
   }
+}
+
+// ----------------------------------------------------------------- export
+
+function currentEntry(): Pick<HistoryEntry, "action" | "result" | "source" | "createdAt" | "messages"> {
+  return { action: state.action ?? "Chat", result: state.resultText, source: state.source, createdAt: Date.now(), messages: state.messages };
+}
+
+const markdownLabels = () => ({ sourceLabel: t("mdSource"), askedLabel: t("mdYou"), answerLabel: "Mimir" });
+
+function exportMarkdown(): void {
+  const title = state.action ? toolLabel(state.action) : t("chatTitle");
+  const md = toMarkdown(currentEntry(), { title, ...markdownLabels() });
+  downloadText(`${slugify(`${title} ${state.source?.title ?? ""}`)}.md`, md);
+}
+
+async function copyMarkdown(): Promise<void> {
+  const title = state.action ? toolLabel(state.action) : t("chatTitle");
+  await navigator.clipboard.writeText(toMarkdown(currentEntry(), { title, ...markdownLabels() })).catch(() => {});
+}
+
+function exportAnki(): void {
+  const cards = parseFlashcards(state.resultText);
+  if (cards.length) downloadText(`${slugify(`flashcards ${state.source?.title ?? ""}`)}.txt`, toAnkiFile(cards), "text/plain;charset=utf-8");
+}
+
+async function exportAllHistory(): Promise<void> {
+  const entries = await listHistory();
+  if (!entries.length) return;
+  const md = entries.map((e) => toMarkdown(e, { title: entryTitle(e), ...markdownLabels() }).replace(/^# /, "## ")).join("\n---\n\n");
+  downloadText(`mimir-history-${new Date().toISOString().slice(0, 10)}.md`, `# ${t("history")}\n\n${md}`);
+}
+
+// ---------------------------------------------------------------- history
+
+async function renderHistory(): Promise<void> {
+  const [enabled, entries] = await Promise.all([historyEnabled(), listHistory()]);
+  const matches = searchHistory(entries, $<HTMLInputElement>("history-search").value, toolLabel);
+  $("history-off").hidden = enabled;
+  $("history-empty").hidden = matches.length > 0 || !enabled;
+  $("history-clear").hidden = entries.length === 0;
+  $("history-export").hidden = entries.length === 0;
+  renderHistoryList($("history-list"), matches, {
+    onOpen: openHistoryEntry,
+    onDelete: async (entry) => {
+      await deleteHistory(entry.id);
+      if (state.historyId === entry.id) state.historyId = null;
+    }
+  });
+}
+
+function toggleHistory(): void {
+  if (state.section === "history") {
+    show(state.previous === "history" ? "empty" : state.previous);
+    return;
+  }
+  state.previous = state.section;
+  show("history");
+  void renderHistory();
+  $("history-search").focus();
+}
+
+function openHistoryEntry(entry: HistoryEntry): void {
+  const isChat = entry.action === "Chat" && !entry.result;
+  openWorkspace(entry.input, entry.source, { chips: entry.action !== "Upload Image", chatOnly: isChat });
+  state.historyId = entry.id;
+  state.messages = [...(entry.messages ?? [])];
+  if (!isChat) {
+    state.action = entry.action;
+    $("result-title").textContent = entryTitle(entry);
+    setResult(entry.result);
+    setEngineBadge(entry.engine);
+    renderChips();
+  }
+  renderThread();
+  setBusy(false, { canRetry: entry.action !== "Upload Image" });
+  show("workspace");
 }
 
 // ------------------------------------------------------------------- jobs
@@ -222,15 +437,22 @@ function handleJob(job: Job | undefined): void {
   state.job = job;
   switch (job.kind) {
     case "tool":
-      state.showChips = true;
-      renderSource(job.source, job.text);
+      openWorkspace(job.text, job.source);
       void runTool(job.action, job.text); // background already checked the free limit
       break;
     case "prompt":
-      state.showChips = false;
-      $("source").replaceChildren();
-      $("context").hidden = true;
+      openWorkspace(job.text, null, { chips: false });
+      renderSource(null, "");
       void runTool(job.action, job.text);
+      break;
+    case "chat":
+      openWorkspace(job.text, job.source, { chatOnly: true });
+      $("ask-input").focus();
+      break;
+    case "history":
+      state.previous = state.section === "history" ? "empty" : state.section;
+      show("history");
+      void renderHistory();
       break;
     case "upload":
       show("upload");
@@ -239,19 +461,47 @@ function handleJob(job: Job | undefined): void {
       showLocked(job.action, job.message);
       break;
     case "message":
-      state.action = null;
-      state.showChips = false;
+      openWorkspace("", null, { chips: false });
       $("result-title").textContent = job.action ? toolLabel(job.action) : "Mimir";
-      $("source").replaceChildren();
-      $("context").hidden = true;
-      $("chips").replaceChildren();
-      show("workspace");
       setResult(job.message);
       setBusy(false, { canRetry: false });
       $("copy-btn").hidden = true;
       $("editor-btn").hidden = true;
+      $("export").hidden = true;
       break;
   }
+}
+
+// ------------------------------------------------------------ on-device AI
+
+async function refreshDeviceStatus(): Promise<void> {
+  const box = $("device-status");
+  const mode = await getEngineMode();
+  const status = mode === "cloud" ? "unavailable" : await overallDeviceStatus();
+  box.hidden = mode === "cloud" || (status === "unavailable" && mode !== "device");
+  $("device-status-text").textContent = {
+    available: t("deviceReady"),
+    downloadable: t("deviceDownloadable"),
+    downloading: t("deviceDownloading"),
+    unavailable: t("deviceUnsupported")
+  }[status];
+  $("device-download").hidden = status !== "downloadable";
+}
+
+/** Must run in a click handler: model downloads need user activation. */
+function startDeviceDownload(after?: () => void): void {
+  const bar = $<HTMLProgressElement>("device-progress");
+  bar.hidden = false;
+  $("device-download").hidden = true;
+  $("device-retry").hidden = true;
+  $("device-status-text").textContent = t("deviceDownloading");
+  void downloadDeviceModels((fraction) => { bar.value = fraction; })
+    .then(() => refreshDeviceStatus())
+    .catch(() => {})
+    .finally(() => {
+      bar.hidden = true;
+      after?.();
+    });
 }
 
 // ------------------------------------------------------------------ wiring
@@ -277,7 +527,7 @@ function wire(): void {
   $("locked-back").addEventListener("click", () => show("workspace"));
   $("stop-btn").addEventListener("click", () => state.controller?.abort());
   $("retry-btn").addEventListener("click", () => {
-    if (state.action) void runTool(state.action, state.text);
+    if (state.action) void runGated(state.action, state.text);
   });
   $("copy-btn").addEventListener("click", async () => {
     const btn = $("copy-btn");
@@ -294,13 +544,35 @@ function wire(): void {
     await browser.tabs.create({ url: browser.runtime.getURL("/prompt-editor.html") });
   });
 
+  const closeExport = () => { ($("export") as HTMLDetailsElement).open = false; };
+  $("export-md").addEventListener("click", () => { exportMarkdown(); closeExport(); });
+  $("export-copy-md").addEventListener("click", () => { void copyMarkdown(); closeExport(); });
+  $("export-anki").addEventListener("click", () => { exportAnki(); closeExport(); });
+  $("export").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeExport(); ($("export").querySelector("summary") as HTMLElement).focus(); }
+  });
+
+  $("device-download").addEventListener("click", () => startDeviceDownload());
+  $("device-retry").addEventListener("click", () => startDeviceDownload(() => {
+    if (state.action) void runTool(state.action, state.text);
+  }));
+
+  $("history-btn").addEventListener("click", toggleHistory);
+  $("history-search").addEventListener("input", () => void renderHistory());
+  $("history-export").addEventListener("click", () => void exportAllHistory());
+  $("history-clear").addEventListener("click", async () => {
+    if (!confirm(t("historyClearConfirm"))) return;
+    await clearHistory();
+    state.historyId = null;
+  });
+
   const askInput = $<HTMLTextAreaElement>("ask-input");
   $("ask-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const q = askInput.value.trim();
-    if (!q) return;
+    if (!q || !state.text) return;
     askInput.value = "";
-    void runGated("Enter Prompt", `${q}\n\nAnswer using this text as context:\n"""\n${state.text}\n"""`);
+    void ask(q);
   });
   askInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -333,12 +605,14 @@ function wire(): void {
     if (area === "session" && changes[JOB_KEY]) handleJob(changes[JOB_KEY].newValue as Job | undefined);
     if (area === "local" && changes.isProUser) void refreshPro();
     if (area === "local" && changes.theme) void applyTheme();
+    if (area === "local" && changes.engine) void refreshDeviceStatus();
+    if (area === "local" && (changes[HISTORY_KEY] || changes.historyEnabled) && state.section === "history") void renderHistory();
   });
 }
 
 /** Runs a tool on the current text, or on the active tab when there's none yet. */
 async function runFromPalette(action: string): Promise<void> {
-  if (state.text && state.showChips) return runGated(action, state.text);
+  if (state.text && state.showChips && action !== "Chat") return runGated(action, state.text);
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (tab?.id !== undefined) await send({ type: "runTool", tabId: tab.id, action });
 }
@@ -352,9 +626,12 @@ function paletteItems(): PaletteItem[] {
     icon: TOOL_ICONS[TOOL_IDS[tool.name] ?? ""],
     run: () => void (tool.name === "Upload Image" ? show("upload") : runFromPalette(tool.name))
   }));
-  if (onText) items.push({ id: "ask", label: t("askLabel"), icon: "💬", run: () => $("ask-input").focus() });
+  items.push({ id: "chat", label: t("menuChat"), icon: TOOL_ICONS.chat, hint: t("paletteHintThisPage"), run: () => void runFromPalette("Chat") });
+  if (state.text) items.push({ id: "ask", label: t("askLabel"), icon: "💬", run: () => $("ask-input").focus() });
+  items.push({ id: "history", label: t("history"), icon: "🕘", run: toggleHistory });
   if (state.resultText) {
     items.push({ id: "copy", label: t("copy"), icon: "📋", run: () => $("copy-btn").click() });
+    items.push({ id: "export-md", label: t("exportMarkdown"), icon: "⬇️", run: exportMarkdown });
     items.push({ id: "editor", label: t("openInEditor"), icon: "✏️", run: () => $("editor-btn").click() });
   }
   if (state.isPro) {
@@ -375,7 +652,7 @@ async function init(): Promise<void> {
   $("palette-key").textContent = shortcut; // decorative; the button's name is the hidden label
   paletteBtn.title = `${t("paletteTitle")} (${shortcut})`;
   paletteBtn.addEventListener("click", () => openPalette(paletteItems()));
-  await Promise.all([applyTheme(), refreshPro()]);
+  await Promise.all([applyTheme(), refreshPro(), refreshDeviceStatus()]);
   const stored = (await browser.storage.session.get(JOB_KEY))[JOB_KEY] as Job | undefined;
   // Only pick up a job that's fresh (the panel was just opened for it).
   if (stored && Date.now() - stored.createdAt < JOB_FRESH_MS) handleJob(stored);

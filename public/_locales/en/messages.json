@@ -482,5 +482,149 @@
   },
   "welcomeProBody": {
     "message": "Summarize, explain, define and translate are free. Pro unlocks unlimited use of every tool, including Socratic Review, flashcards, citations and image questions."
+  },
+  "tool_chat": {
+    "message": "Chat with this page"
+  },
+  "tool_rewrite": {
+    "message": "Rewrite"
+  },
+  "menuChat": {
+    "message": "Chat with this page"
+  },
+  "menuRewrite": {
+    "message": "Rewrite with Mimir"
+  },
+  "rewrite_professional": {
+    "message": "Make it professional"
+  },
+  "rewrite_grammar": {
+    "message": "Fix spelling and grammar"
+  },
+  "rewrite_shorter": {
+    "message": "Make it shorter"
+  },
+  "rewrite_friendlier": {
+    "message": "Make it friendlier"
+  },
+  "rewriteSelectFirst": {
+    "message": "Select the text you want Mimir to rewrite, then try again."
+  },
+  "rewriteWorking": {
+    "message": "Mimir is rewriting your text…"
+  },
+  "rewriteDone": {
+    "message": "Rewritten. Press Ctrl+Z to undo."
+  },
+  "rewriteMoved": {
+    "message": "The selection changed while Mimir was working, so nothing was replaced. Copy the rewrite instead:"
+  },
+  "chatTitle": {
+    "message": "Chat"
+  },
+  "chatHint": {
+    "message": "Ask anything about this page. Mimir answers from its content."
+  },
+  "chatLabel": {
+    "message": "Conversation"
+  },
+  "engineSetting": {
+    "message": "AI processing"
+  },
+  "engineAuto": {
+    "message": "Automatic (on this device when possible)"
+  },
+  "engineDeviceOnly": {
+    "message": "Only on this device"
+  },
+  "engineCloudOnly": {
+    "message": "Always Mimir's cloud"
+  },
+  "engineHelp": {
+    "message": "On-device AI uses Chrome's built-in model: it's free and your text never leaves your computer. It handles Summarize, Explain, Translate, Definition and page chat; other tools use Mimir's cloud."
+  },
+  "engineDevice": {
+    "message": "On this device"
+  },
+  "engineDeviceShort": {
+    "message": "on-device"
+  },
+  "engineDeviceTitle": {
+    "message": "Processed by Chrome's built-in AI. This text didn't leave your computer."
+  },
+  "engineCloud": {
+    "message": "Cloud"
+  },
+  "engineCloudTitle": {
+    "message": "Processed by Mimir's server."
+  },
+  "deviceReady": {
+    "message": "On-device AI is ready: free tools run privately on this computer."
+  },
+  "deviceDownloadable": {
+    "message": "On-device AI is available for this computer. Download it to run free tools privately."
+  },
+  "deviceDownloading": {
+    "message": "Downloading on-device AI…"
+  },
+  "deviceUnsupported": {
+    "message": "On-device AI isn't available on this computer, so Mimir uses its cloud."
+  },
+  "deviceNotDownloaded": {
+    "message": "On-device AI hasn't been downloaded yet."
+  },
+  "deviceDownload": {
+    "message": "Download on-device AI"
+  },
+  "history": {
+    "message": "History"
+  },
+  "historySearch": {
+    "message": "Search history"
+  },
+  "historyEmpty": {
+    "message": "Nothing saved yet. Results you get will appear here."
+  },
+  "historyOff": {
+    "message": "Saving history is turned off in Settings."
+  },
+  "historyClear": {
+    "message": "Clear history"
+  },
+  "historyClearConfirm": {
+    "message": "Delete all saved results? This can't be undone."
+  },
+  "historyCleared": {
+    "message": "History cleared"
+  },
+  "historyDeleteItem": {
+    "message": "Delete $1"
+  },
+  "historyExport": {
+    "message": "Export all"
+  },
+  "historySave": {
+    "message": "Save history"
+  },
+  "historyHelp": {
+    "message": "Results are saved only in this browser, never on Mimir's server."
+  },
+  "exportMarkdown": {
+    "message": "Download as Markdown"
+  },
+  "exportCopyMarkdown": {
+    "message": "Copy as Markdown"
+  },
+  "exportAnki": {
+    "message": "Download for Anki"
+  },
+  "mdSource": {
+    "message": "Source"
+  },
+  "mdYou": {
+    "message": "You"
+  },
+  "youtubeTranscriptOf": {
+    "message": "Transcript: $1"
   }
 }

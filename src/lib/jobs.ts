@@ -11,6 +11,8 @@ export interface PageSource {
 export type JobInput =
   | { kind: "tool"; action: string; text: string; source: PageSource | null }
   | { kind: "prompt"; action: string; text: string }
+  | { kind: "chat"; text: string; source: PageSource | null }
+  | { kind: "history" }
   | { kind: "upload"; action: "Upload Image" }
   | { kind: "locked"; action: string; message: string }
   | { kind: "message"; action: string; message: string };

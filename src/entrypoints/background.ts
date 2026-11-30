@@ -1,14 +1,16 @@
 import ExtPay from "extpay";
 import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
-import { apiFetch, getInstallId, isServerUrl } from "@/lib/api";
-import { EXTPAY_ID, VERIFY_URL } from "@/lib/config";
+import { apiFetch, friendlyError, getInstallId, isServerUrl } from "@/lib/api";
+import { API_URL, EXTPAY_ID, VERIFY_URL } from "@/lib/config";
 import { openSidePanel, postJob, type PageSource } from "@/lib/jobs";
 import type { Message } from "@/lib/messages";
 import { iconPaths, isThemeKey } from "@/lib/theme";
 import { t } from "@/lib/i18n";
-import { COMMAND_TOOLS, CONTEXT_MENU_TOOLS, lockedMessage, SELECTION_ONLY_TOOLS, toolLabel } from "@/lib/tools";
-import { consumeFreeUse, type UsageLog } from "@/lib/usage";
+import { readEditableSelection, replaceEditableSelection, showPageToast } from "@/lib/rewrite";
+import { COMMAND_TOOLS, CONTEXT_MENU_TOOLS, lockedMessage, REWRITE_STYLES, type RewriteStyle, SELECTION_ONLY_TOOLS, toolLabel } from "@/lib/tools";
+import { isYouTubeVideo, parseJson3Transcript, readYouTubeCaptionsInPage } from "@/lib/youtube";
+import { takeFreeUse } from "@/lib/usage";
 
 export default defineBackground(() => {
   // ExtensionPay: one instance for the worker's lifetime. onPaid only fires on the
@@ -58,12 +60,7 @@ export default defineBackground(() => {
     void browser.storage.local.set({ isProUser: true });
   });
 
-  async function checkAccess(tool: string): Promise<boolean> {
-    const { usage, isProUser } = await browser.storage.local.get(["usage", "isProUser"]);
-    const result = consumeFreeUse((usage as UsageLog | undefined) ?? {}, tool, { isPro: isProUser === true });
-    if (result.allowed && result.usage !== usage) await browser.storage.local.set({ usage: result.usage });
-    return result.allowed;
-  }
+  const checkAccess = takeFreeUse;
 
   // ----------------------------------------------------------- install / startup
   browser.alarms.onAlarm.addListener((alarm) => {
@@ -86,6 +83,14 @@ export default defineBackground(() => {
     for (const tool of CONTEXT_MENU_TOOLS) {
       // id stays the server action name; only the visible title is translated
       browser.contextMenus.create({ id: tool, parentId: "mimir_menu", title: toolLabel(tool), contexts: ["selection", "page"] });
+    }
+    browser.contextMenus.create({ id: "sep-chat", parentId: "mimir_menu", type: "separator", contexts: ["selection", "page"] });
+    browser.contextMenus.create({ id: "Chat", parentId: "mimir_menu", title: t("menuChat"), contexts: ["selection", "page"] });
+
+    // Text you're typing: rewrite in place
+    browser.contextMenus.create({ id: "mimir_rewrite", title: t("menuRewrite"), contexts: ["editable"] });
+    for (const style of REWRITE_STYLES) {
+      browser.contextMenus.create({ id: `rewrite:${style}`, parentId: "mimir_rewrite", title: t(`rewrite_${style}`), contexts: ["editable"] });
     }
 
     const { theme } = await browser.storage.local.get("theme");
@@ -126,6 +131,21 @@ export default defineBackground(() => {
     }
   }
 
+  /** YouTube: the video's captions, when it has them (MAIN world, so it can read player data). */
+  async function getYouTubeTranscript(tabId: number): Promise<{ text: string; title: string } | null> {
+    try {
+      const preferred = [browser.i18n.getUILanguage().split("-")[0]!.toLowerCase(), "en"];
+      const [res] = await browser.scripting.executeScript({ target: { tabId }, world: "MAIN", func: readYouTubeCaptionsInPage, args: [preferred] });
+      const data = res?.result;
+      if (!data) return null;
+      const text = data.panelText ?? parseJson3Transcript(data.json3 as Parameters<typeof parseJson3Transcript>[0]);
+      return text ? { text, title: data.title } : null;
+    } catch (err) {
+      console.warn("Couldn't read YouTube captions:", err);
+      return null;
+    }
+  }
+
   /** Gathers text from the tab and posts a job for the (already opening) side panel. */
   async function runTool(tabId: number, action: string, selectedText?: string): Promise<void> {
     if (action === "Upload Image") {
@@ -135,8 +155,18 @@ export default defineBackground(() => {
 
     const ctx = await getPageContext(tabId);
     const selection = selectedText || ctx?.selection || "";
-    const text = SELECTION_ONLY_TOOLS.has(action) ? selection : selection || ctx?.pageText || "";
-    const source: PageSource | null = ctx ? { title: ctx.title, url: ctx.url, fromSelection: !!selection } : null;
+    let pageText = ctx?.pageText || "";
+    let source: PageSource | null = ctx ? { title: ctx.title, url: ctx.url, fromSelection: !!selection } : null;
+
+    // On a YouTube video with nothing selected, use the captions rather than the page chrome.
+    if (!selection && ctx && isYouTubeVideo(ctx.url) && !SELECTION_ONLY_TOOLS.has(action)) {
+      const transcript = await getYouTubeTranscript(tabId);
+      if (transcript) {
+        pageText = transcript.text;
+        source = { title: t("youtubeTranscriptOf", transcript.title), url: ctx.url, fromSelection: false };
+      }
+    }
+    const text = SELECTION_ONLY_TOOLS.has(action) ? selection : selection || pageText;
 
     if (!text.trim()) {
       const message = !ctx
@@ -146,13 +176,64 @@ export default defineBackground(() => {
           : t("msgSelectText");
       return postJob({ kind: "message", action, message });
     }
+    if (action === "Chat") return postJob({ kind: "chat", text, source }); // panel checks limits per question
     if (!(await checkAccess(action))) return postJob({ kind: "locked", action, message: lockedMessage() });
 
     return postJob({ kind: "tool", action, text, source });
   }
 
+  // ------------------------------------------------------- rewrite in text boxes
+  const toast = (tabId: number, message: string, kind: "info" | "success" | "error", copyText: string | null = null) =>
+    browser.scripting.executeScript({ target: { tabId }, func: showPageToast, args: [message, kind, copyText, t("copy"), t("close")] }).catch(() => {});
+
+  async function rewriteInPlace(tabId: number, style: RewriteStyle, selectedText?: string): Promise<{ ok: boolean; text?: string }> {
+    let original = selectedText;
+    if (!original) {
+      const [res] = await browser.scripting.executeScript({ target: { tabId }, func: readEditableSelection }).catch(() => [undefined]);
+      original = res?.result?.text;
+    }
+    if (!original?.trim()) {
+      await toast(tabId, t("rewriteSelectFirst"), "error");
+      return { ok: false };
+    }
+    if (!(await checkAccess("Rewrite"))) {
+      await toast(tabId, lockedMessage(), "error");
+      return { ok: false };
+    }
+    await toast(tabId, t("rewriteWorking"), "info");
+    try {
+      const res = await apiFetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "Rewrite", style, text: original })
+      });
+      const data = (await res.json().catch(() => ({}))) as { result?: string; error?: string };
+      if (!res.ok || !data.result) {
+        await toast(tabId, data.error || t("msgRequestFailed", res.status), "error");
+        return { ok: false };
+      }
+      const rewritten = data.result.trim();
+      const [replaced] = await browser.scripting.executeScript({ target: { tabId }, func: replaceEditableSelection, args: [original, rewritten] });
+      if (replaced?.result) {
+        await toast(tabId, t("rewriteDone"), "success");
+        return { ok: true, text: rewritten };
+      }
+      // The user moved the cursor while we worked: offer the text instead of guessing where it goes.
+      await toast(tabId, t("rewriteMoved"), "error", rewritten);
+      return { ok: false, text: rewritten };
+    } catch (err) {
+      await toast(tabId, friendlyError(err), "error");
+      return { ok: false };
+    }
+  }
+
   browser.contextMenus.onClicked.addListener((info, tab) => {
-    if (info.menuItemId === "mimir_menu" || !tab?.id) return;
+    const id = String(info.menuItemId);
+    if (id === "mimir_menu" || id === "mimir_rewrite" || !tab?.id) return;
+    if (id.startsWith("rewrite:")) {
+      void rewriteInPlace(tab.id, id.slice("rewrite:".length) as RewriteStyle, info.selectionText);
+      return;
+    }
     const opening = openSidePanel(tab.windowId); // first: needs the user gesture
     void opening.then(() => runTool(tab.id!, String(info.menuItemId), info.selectionText?.trim()));
   });
@@ -175,6 +256,9 @@ export default defineBackground(() => {
         return true;
       case "verifyPro":
         void verifyProStatus().then((pro) => sendResponse({ pro }));
+        return true;
+      case "rewrite": // from the command palette / tests
+        void rewriteInPlace(message.tabId, message.style).then(sendResponse);
         return true;
       case "runTool": // from the popup, which already opened the side panel
         void runTool(message.tabId, message.action).then(() => sendResponse({ ok: true }));

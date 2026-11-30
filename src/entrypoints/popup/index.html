@@ -80,6 +80,30 @@
         </select>
       </div>
     </div>
+    <div class="setting-block">
+      <div class="setting-row">
+        <label class="label" for="engineSelector" data-i18n="engineSetting"></label>
+        <select id="engineSelector" class="checkbox" aria-describedby="engineHelp">
+          <option value="auto" data-i18n="engineAuto"></option>
+          <option value="device" data-i18n="engineDeviceOnly"></option>
+          <option value="cloud" data-i18n="engineCloudOnly"></option>
+        </select>
+      </div>
+      <p id="engineHelp" class="setting-help" data-i18n="engineHelp"></p>
+      <p class="setting-help"><span id="deviceStatusText"></span></p>
+      <button id="deviceDownloadBtn" class="setting-button" type="button" data-i18n="deviceDownload" hidden></button>
+      <progress id="deviceProgress" max="1" value="0" hidden data-i18n-aria-label="deviceDownloading"></progress>
+    </div>
+
+    <div class="setting-block">
+      <div class="setting-row">
+        <label class="label" for="historyToggle" data-i18n="historySave"></label>
+        <input id="historyToggle" type="checkbox" class="toggle">
+      </div>
+      <p class="setting-help" data-i18n="historyHelp"></p>
+      <button id="historyClearBtn" class="setting-button" type="button" data-i18n="historyClear"></button>
+    </div>
+
     <p class="settings-links"><a id="privacyLink" target="_blank" rel="noopener" data-i18n="privacy"></a></p>
   </section>
 

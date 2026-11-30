@@ -72,7 +72,7 @@ execSync("npx wxt build", { stdio: "inherit", env: { ...process.env, WXT_OUT_DIR
 const EXT = path.join(work, "out", "chrome-mv3");
 const manifestPath = path.join(EXT, "manifest.json");
 const shipped = JSON.parse(readFileSync(manifestPath, "utf8"));
-writeFileSync(manifestPath, JSON.stringify({ ...shipped, host_permissions: [...shipped.host_permissions, `${TEST_SITE}/*`] }));
+writeFileSync(manifestPath, JSON.stringify({ ...shipped, host_permissions: [...shipped.host_permissions, `${TEST_SITE}/*`, "https://www.youtube.com/*"] }));
 
 // ---- browser + mocks -------------------------------------------------------
 const ctx = await launch(path.join(work, "profile"), ["--lang=en-US"]);
@@ -89,6 +89,12 @@ await ctx.route(`${SERVER}/**`, async (route) => {
   const body = req.postData() ? JSON.parse(req.postData()) : {};
   if (mock.mimir === "403") {
     return route.fulfill({ status: 403, headers: cors, contentType: "application/json", body: JSON.stringify({ error: "🔒 Limited to one use per day for free users." }) });
+  }
+  if (body.action === "Rewrite") {
+    return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ result: "I can't make it tomorrow." }) });
+  }
+  if (body.stream && body.action === "Flashcard Generator") {
+    return route.fulfill({ status: 200, headers: cors, contentType: "text/plain; charset=utf-8", body: "What is ATP?\tThe cell's energy currency\nWhich organelle makes it?\tThe mitochondrion" });
   }
   if (!body.stream && body.action === "Summarize") {
     return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ result: 'Bubble answer <img src=x onerror="window.__pwned=1">' }) });
@@ -107,9 +113,28 @@ await ctx.route(`${EXTPAY}/**`, async (route) => {
   if (url.pathname.endsWith("/api/v2/user")) return json({ paid: mock.extpayPaid, paidAt: mock.extpayPaid ? "2026-11-29T00:00:00Z" : null, installedAt: "2026-11-01T00:00:00Z", trialStartedAt: null });
   return route.fulfill({ status: 200, contentType: "text/html", body: "<html><body>extensionpay page</body></html>" });
 });
+const YT_JSON3 = { events: [{ segs: [{ utf8: "Welcome to" }, { utf8: " cell biology." }] }, { segs: [{ utf8: "Mitochondria make ATP." }] }] };
+await ctx.route("https://www.youtube.com/**", (route) => {
+  const url = new URL(route.request().url());
+  calls.push({ host: "youtube", path: url.pathname + url.search, method: route.request().method() });
+  if (url.pathname === "/api/timedtext") {
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(YT_JSON3) });
+  }
+  return route.fulfill({
+    status: 200, contentType: "text/html",
+    body: `<html lang="en"><head><title>Cells explained - YouTube</title></head><body><div id="description">Like and subscribe!</div>
+<script>window.ytInitialPlayerResponse = { captions: { playerCaptionsTracklistRenderer: { captionTracks: [
+  { baseUrl: "https://www.youtube.com/api/timedtext?v=test&lang=en", languageCode: "en" } ] } } };</script></body></html>`
+  });
+});
 await ctx.route(`${TEST_SITE}/**`, (r) => r.fulfill({
   status: 200, contentType: "text/html",
   body: "<html lang=\"en\"><head><title>Cells 101</title></head><body><p id=t>The mitochondria is the powerhouse of the cell.</p></body></html>"
+}));
+// Registered after the catch-all on purpose: Playwright matches the newest route first.
+await ctx.route(`${TEST_SITE}/editor`, (r) => r.fulfill({
+  status: 200, contentType: "text/html",
+  body: '<html lang="en"><head><title>Compose</title></head><body><label>Message <textarea id="msg">hey i cant come tmrw, sorry</textarea></label></body></html>'
 }));
 
 try {
@@ -331,6 +356,193 @@ try {
   await shot(page, "bubble", { width: 900, height: 600 });
   await sw.evaluate((id) => chrome.scripting.executeScript({ target: { tabId: id }, files: ["bubble.js"] }), tabId);
   ok("injecting again closes the bubble", await page.evaluate(() => !document.getElementById("mimir-bubble-host")));
+
+
+  // ======================= Phase 3 ==========================================
+  // A real window has one side panel; close the earlier one so only one page handles jobs.
+  await panel.close();
+  await sw.evaluate(() => chrome.storage.local.set({ isProUser: false, usage: {}, engine: "auto" }));
+  mock.extpayPaid = false;
+  mock.mimir = "stream";
+  const p3 = await ctx.newPage();
+  p3.on("pageerror", (e) => { if (!auditing && !isAxeEvalError(e)) pageErrors.push(`panel3: ${e.message}`); });
+  await p3.goto(pageUrl("sidepanel"));
+  // Chrome throttles hidden tabs; a real side panel is visible while in use.
+  await p3.bringToFront();
+  await wait(500);
+
+  // ---- history: results are saved, searchable, reopenable, deletable
+  await p3.evaluate((id) => chrome.runtime.sendMessage({ type: "runTool", tabId: id, action: "Summarize" }), tabId);
+  await p3.waitForFunction(() => document.getElementById("result").textContent.includes("answer"), null, { timeout: 8000 }).catch(() => {});
+  ok("result shows where it ran (Cloud badge)", (await p3.textContent("#engine-badge")).trim() === "Cloud");
+  await p3.click("#history-btn");
+  await wait(400);
+  const historyCount = await p3.locator("#history-list li").count();
+  ok("history lists saved results", historyCount >= 1, String(historyCount));
+  await audit(p3, "history view");
+  await shot(p3, "history", { width: 380, height: 640 });
+  await p3.fill("#history-search", "zzz-no-such-thing");
+  await wait(200);
+  ok("history search filters", (await p3.locator("#history-list li").count()) === 0 && (await p3.isVisible("#history-empty")));
+  await p3.fill("#history-search", "Cells");
+  await wait(200);
+  ok("history search finds by page title", (await p3.locator("#history-list li").count()) >= 1);
+  await p3.locator("#history-list .history-open").first().click();
+  await wait(300);
+  ok("opening a history entry restores the result", (await p3.isVisible("#workspace")) && (await p3.textContent("#result")).includes("answer"));
+  await p3.click("#history-btn");
+  await p3.fill("#history-search", "");
+  await wait(200);
+  const before = await p3.locator("#history-list li").count();
+  await p3.locator("#history-list .history-delete").first().click();
+  await wait(300);
+  ok("deleting a history entry removes it", (await p3.locator("#history-list li").count()) === before - 1);
+  await p3.click("#history-btn");
+
+  // ---- export: Markdown download
+  await p3.evaluate((id) => chrome.runtime.sendMessage({ type: "runTool", tabId: id, action: "Summarize" }), tabId);
+  await p3.waitForFunction(() => document.getElementById("result").textContent.includes("answer"), null, { timeout: 8000 }).catch(() => {});
+  await p3.click("#export summary");
+  const [mdDownload] = await Promise.all([p3.waitForEvent("download", { timeout: 5000 }).catch(() => null), p3.click("#export-md")]);
+  const mdText = mdDownload ? readFileSync(await mdDownload.path(), "utf8") : "";
+  ok("exports the result as Markdown", mdText.startsWith("# Summarize") && mdText.includes("Cells 101") && mdText.includes("**Bold** answer"), mdText.slice(0, 200));
+
+  // ---- chat with the page (cloud), multi-turn
+  await p3.bringToFront();
+  calls.length = 0;
+  await p3.evaluate((id) => chrome.runtime.sendMessage({ type: "runTool", tabId: id, action: "Chat" }), tabId);
+  await wait(800);
+  ok("Chat opens a conversation view", (await p3.isVisible("#chat-hint")) && !(await p3.isVisible("#result-card")));
+  await p3.fill("#ask-input", "What makes ATP?");
+  await p3.press("#ask-input", "Enter");
+  await p3.waitForFunction(() => document.querySelectorAll("#thread .msg.assistant").length === 1 && !document.querySelector("#thread .streaming"), null, { timeout: 8000 }).catch(() => {});
+  const chatReq = calls.find((c) => c.host === "mimir" && c.method === "POST");
+  const chatBody = chatReq && JSON.parse(chatReq.body);
+  ok("chat question goes with the page content", chatBody?.action === "Enter Prompt" && chatBody.text.includes("What makes ATP?") && chatBody.text.includes("mitochondria"), JSON.stringify(chatBody)?.slice(0, 300));
+  ok("chat answer appears in the thread", (await p3.locator("#thread .msg.assistant").count()) === 1);
+  await audit(p3, "chat view");
+  // Second question: free use of Enter Prompt is spent → upgrade card; as Pro it continues with history
+  await sw.evaluate(() => chrome.storage.local.set({ isProUser: true }));
+  await wait(300);
+  calls.length = 0;
+  await p3.fill("#ask-input", "And where is it found?");
+  await p3.press("#ask-input", "Enter");
+  await p3.waitForFunction(() => document.querySelectorAll("#thread .msg.assistant").length === 2 && !document.querySelector("#thread .streaming"), null, { timeout: 8000 }).catch(() => {});
+  const chat2 = calls.find((c) => c.host === "mimir" && c.method === "POST");
+  ok("follow-up includes the conversation so far", chat2 && JSON.parse(chat2.body).text.includes("Conversation so far") && JSON.parse(chat2.body).text.includes("What makes ATP?"),
+    JSON.stringify({ body: chat2?.body?.slice(0, 300), thread: await p3.textContent("#thread"), section: await p3.evaluate(() => [...document.querySelectorAll("main > section")].filter((x) => !x.hidden).map((x) => x.id)) }));
+  await sw.evaluate(() => chrome.storage.local.set({ isProUser: false, usage: {} }));
+
+  // ---- flashcards → Anki
+  await sw.evaluate(() => chrome.storage.local.set({ isProUser: true }));
+  await p3.evaluate((id) => chrome.runtime.sendMessage({ type: "runTool", tabId: id, action: "Flashcard Generator" }), tabId);
+  await p3.waitForFunction(() => document.getElementById("result").textContent.includes("mitochondrion"), null, { timeout: 8000 }).catch(() => {});
+  await p3.click("#export summary");
+  ok("Anki export offered for flashcards", await p3.isVisible("#export-anki"));
+  const [ankiDownload] = await Promise.all([p3.waitForEvent("download", { timeout: 5000 }).catch(() => null), p3.click("#export-anki")]);
+  const ankiText = ankiDownload ? readFileSync(await ankiDownload.path(), "utf8") : "";
+  ok("Anki file is tab-separated cards", ankiText === "#separator:tab\n#html:true\nWhat is ATP?\tThe cell's energy currency\nWhich organelle makes it?\tThe mitochondrion\n", JSON.stringify(ankiText));
+  await sw.evaluate(() => chrome.storage.local.set({ isProUser: false, usage: {} }));
+
+  // ---- on-device AI (Chrome's built-in model faked in this page)
+  await p3.close();
+  const device = await ctx.newPage();
+  device.on("pageerror", (e) => { if (!auditing && !isAxeEvalError(e)) pageErrors.push(`device: ${e.message}`); });
+  await device.addInitScript(() => {
+    async function* stream(...parts) { for (const p of parts) yield p; }
+    const ok = { availability: async () => "available" };
+    self.Summarizer = { ...ok, create: async () => ({ summarizeStreaming: () => stream("- On-device ", "summary"), destroy() {} }) };
+    self.LanguageModel = { ...ok, create: async () => ({ promptStreaming: () => stream("On-device ", "chat answer"), destroy() {} }) };
+    self.LanguageDetector = { ...ok, create: async () => ({ detect: async () => [{ detectedLanguage: "en", confidence: 0.99 }], destroy() {} }) };
+  });
+  await device.goto(pageUrl("sidepanel"));
+  await device.bringToFront();
+  await wait(500);
+  ok("side panel reports on-device AI as ready", (await device.textContent("#device-status-text")).includes("ready"));
+  calls.length = 0;
+  await device.evaluate((id) => chrome.runtime.sendMessage({ type: "runTool", tabId: id, action: "Summarize" }), tabId);
+  await device.waitForFunction(() => document.getElementById("result").textContent.includes("On-device summary"), null, { timeout: 8000 }).catch(() => {});
+  ok("Summarize runs on-device", (await device.textContent("#result")).includes("On-device summary") && (await device.textContent("#engine-badge")).includes("On this device"));
+  ok("on-device run sends nothing to the server", !calls.some((c) => c.host === "mimir" && c.method === "POST"));
+  await device.fill("#ask-input", "Is this private?");
+  await device.press("#ask-input", "Enter");
+  await device.waitForFunction(() => document.querySelector("#thread .msg.assistant")?.textContent.includes("chat answer"), null, { timeout: 8000 }).catch(() => {});
+  ok("page chat runs on-device for free", (await device.textContent("#thread")).includes("On-device chat answer") && !calls.some((c) => c.host === "mimir" && c.method === "POST"));
+  const deviceEntry = await sw.evaluate(() => chrome.storage.local.get("history").then((r) => r.history?.[0]));
+  ok("history records the on-device engine", deviceEntry?.engine === "device", JSON.stringify(deviceEntry)?.slice(0, 200));
+  await device.close();
+  const p3b = await ctx.newPage();
+  p3b.on("pageerror", (e) => { if (!auditing && !isAxeEvalError(e)) pageErrors.push(`panel3b: ${e.message}`); });
+  await p3b.goto(pageUrl("sidepanel"));
+  await p3b.bringToFront();
+  await wait(500);
+
+  // ---- device-only mode without a model: never falls back to the cloud
+  await sw.evaluate(() => chrome.storage.local.set({ engine: "device" }));
+  calls.length = 0;
+  await p3b.evaluate((id) => chrome.runtime.sendMessage({ type: "runTool", tabId: id, action: "Summarize" }), tabId);
+  await wait(1200);
+  // This Chromium ships the built-in AI APIs but not the model, so it reports "downloadable".
+  const deviceOnlyText = await p3b.textContent("#result");
+  ok("device-only mode explains instead of using the cloud", /isn't available|hasn't been downloaded/.test(deviceOnlyText) && !calls.some((c) => c.host === "mimir" && c.method === "POST"), deviceOnlyText);
+  ok("device-only mode offers the download when possible", !deviceOnlyText.includes("hasn't been downloaded") || (await p3b.isVisible("#device-retry")));
+  await sw.evaluate(() => chrome.storage.local.set({ engine: "auto" }));
+
+  // ---- rewrite in a text box (in place, undoable)
+  const compose = await ctx.newPage();
+  await compose.goto(`${TEST_SITE}/editor`);
+  await compose.evaluate(() => {
+    const ta = document.getElementById("msg");
+    ta.focus();
+    ta.setSelectionRange(0, ta.value.indexOf(","));
+  });
+  const composeTab = await sw.evaluate(async (site) => (await chrome.tabs.query({ url: `${site}/editor` }))[0].id, TEST_SITE);
+  const rewrite = await p3b.evaluate((id) => chrome.runtime.sendMessage({ type: "rewrite", tabId: id, style: "professional" }), composeTab);
+  await wait(300);
+  const rewritten = await compose.inputValue("#msg");
+  ok("rewrite replaces the selection in place", rewrite?.ok === true && rewritten === "I can't make it tomorrow., sorry", JSON.stringify({ rewrite, rewritten }));
+  ok("rewrite shows a confirmation toast", await compose.evaluate(() => Boolean(document.getElementById("mimir-toast-host")?.shadowRoot?.textContent.includes("Rewritten"))));
+  await compose.focus("#msg");
+  await compose.keyboard.press("Control+z");
+  ok("Ctrl+Z undoes the rewrite", (await compose.inputValue("#msg")) === "hey i cant come tmrw, sorry", await compose.inputValue("#msg"));
+  const second = await p3b.evaluate((id) => chrome.runtime.sendMessage({ type: "rewrite", tabId: id, style: "shorter" }), composeTab);
+  ok("rewrite's free use is limited to once a day", second?.ok === false && (await compose.evaluate(() => document.getElementById("mimir-toast-host")?.shadowRoot?.textContent ?? "")).includes("free run"));
+  await compose.close();
+  await sw.evaluate(() => chrome.storage.local.set({ usage: {} }));
+
+  // ---- YouTube: summarize the captions, not the page chrome
+  const yt = await ctx.newPage();
+  await yt.goto("https://www.youtube.com/watch?v=test");
+  const ytTab = await sw.evaluate(async () => (await chrome.tabs.query({ url: "https://www.youtube.com/*" }))[0].id);
+  calls.length = 0;
+  await p3b.evaluate((id) => chrome.runtime.sendMessage({ type: "runTool", tabId: id, action: "Summarize" }), ytTab);
+  await wait(1500);
+  const ytReq = calls.find((c) => c.host === "mimir" && c.method === "POST");
+  const ytBody = ytReq && JSON.parse(ytReq.body);
+  ok("YouTube videos are summarized from captions", ytBody?.text === "Welcome to cell biology. Mitochondria make ATP." && calls.some((c) => c.host === "youtube" && c.path.includes("fmt=json3")), JSON.stringify(ytBody));
+  ok("source shows it's a transcript", (await p3b.textContent("#source")).includes("Transcript: Cells explained"));
+  await yt.close();
+
+  // ---- popup settings for AI processing and history
+  const settingsPopup = await ctx.newPage();
+  settingsPopup.on("pageerror", (e) => { if (!auditing && !isAxeEvalError(e)) pageErrors.push(`popup3: ${e.message}`); });
+  await settingsPopup.goto(pageUrl("popup"));
+  await wait(600);
+  await settingsPopup.click("#openSettings");
+  await wait(300);
+  await audit(settingsPopup, "popup settings");
+  await shot(settingsPopup, "popup-settings", { width: 380, height: 640 });
+  await settingsPopup.selectOption("#engineSelector", "cloud");
+  await settingsPopup.uncheck("#historyToggle");
+  await wait(300);
+  const saved = await sw.evaluate(() => chrome.storage.local.get(["engine", "historyEnabled"]));
+  ok("AI processing and history settings are saved", saved.engine === "cloud" && saved.historyEnabled === false, JSON.stringify(saved));
+  const countBefore = (await sw.evaluate(() => chrome.storage.local.get("history"))).history.length;
+  await p3b.evaluate((id) => chrome.runtime.sendMessage({ type: "runTool", tabId: id, action: "Summarize" }), tabId);
+  await wait(1200);
+  ok("nothing is saved while history is off", (await sw.evaluate(() => chrome.storage.local.get("history"))).history.length === countBefore);
+  await settingsPopup.evaluate(() => chrome.storage.local.set({ engine: "auto", historyEnabled: true }));
+  await settingsPopup.close();
 
   ok("no page errors", pageErrors.length === 0, JSON.stringify(pageErrors));
 } finally {

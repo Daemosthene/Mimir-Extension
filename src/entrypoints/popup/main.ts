@@ -4,6 +4,9 @@ import { PRIVACY_URL } from "@/lib/config";
 import { localizeDom, t } from "@/lib/i18n";
 import { send } from "@/lib/messages";
 import { installPaletteShortcut, type PaletteItem } from "@/lib/palette";
+import { downloadDeviceModels, ENGINE_KEY, getEngineMode, overallDeviceStatus } from "@/lib/ai/ondevice";
+import { clearHistory, historyEnabled, HISTORY_ENABLED_KEY } from "@/lib/history";
+import { openSidePanel, postJob } from "@/lib/jobs";
 import { getTheme, isThemeKey } from "@/lib/theme";
 import { POPUP_TOOLS, TOOL_ICONS, TOOL_IDS, toolLabel } from "@/lib/tools";
 import { initBlink } from "./blink";
@@ -57,6 +60,50 @@ function initSettings(): void {
   });
 }
 
+async function refreshDeviceStatus(): Promise<void> {
+  const status = await overallDeviceStatus();
+  byId("deviceStatusText").textContent = {
+    available: t("deviceReady"),
+    downloadable: t("deviceDownloadable"),
+    downloading: t("deviceDownloading"),
+    unavailable: t("deviceUnsupported")
+  }[status];
+  byId("deviceDownloadBtn").hidden = status !== "downloadable";
+}
+
+function initAiSettings(): void {
+  const engine = byId<HTMLSelectElement>("engineSelector");
+  void getEngineMode().then((mode) => { engine.value = mode; });
+  engine.addEventListener("change", () => void browser.storage.local.set({ [ENGINE_KEY]: engine.value }));
+  void refreshDeviceStatus();
+
+  // Model downloads need a click (user activation), so this starts from the button.
+  byId("deviceDownloadBtn").addEventListener("click", () => {
+    const bar = byId<HTMLProgressElement>("deviceProgress");
+    bar.hidden = false;
+    byId("deviceDownloadBtn").hidden = true;
+    byId("deviceStatusText").textContent = t("deviceDownloading");
+    void downloadDeviceModels((f) => { bar.value = f; }).finally(() => {
+      bar.hidden = true;
+      void refreshDeviceStatus();
+    });
+  });
+
+  const history = byId<HTMLInputElement>("historyToggle");
+  void historyEnabled().then((on) => { history.checked = on; });
+  history.addEventListener("change", () => void browser.storage.local.set({ [HISTORY_ENABLED_KEY]: history.checked }));
+  byId("historyClearBtn").addEventListener("click", async () => {
+    if (!confirm(t("historyClearConfirm"))) return;
+    await clearHistory();
+    byId("historyClearBtn").textContent = t("historyCleared");
+  });
+}
+
+function openHistoryPanel(): void {
+  const opening = openSidePanel(activeTab?.windowId); // keep first: needs the gesture
+  void opening.then(() => postJob({ kind: "history" })).finally(() => window.close());
+}
+
 async function openBubble(): Promise<void> {
   if (!activeTab) return;
   try {
@@ -80,6 +127,8 @@ function paletteItems(): PaletteItem[] {
     ...tools,
     { id: "blink", label: toolLabel("Blink"), icon: TOOL_ICONS.blink, run: () => byId("blinkSearch").focus() },
     { id: "prompt", label: toolLabel("Enter Prompt"), icon: TOOL_ICONS.enterPrompt, run: () => byId("enterPromptBtn").click() },
+    { id: "chat", label: t("menuChat"), icon: TOOL_ICONS.chat, hint: t("paletteHintSidePanel"), run: () => runToolInPanel(activeTab, "Chat") },
+    { id: "history", label: t("history"), icon: "🕘", hint: t("paletteHintSidePanel"), run: openHistoryPanel },
     { id: "editor", label: t("editText"), icon: "✏️", run: openEditor },
     { id: "bubble", label: t("bubbleMode"), icon: "🫧", run: () => void openBubble() },
     { id: "settings", label: t("settings"), icon: "⚙️", run: () => showSettings(true) },
@@ -98,6 +147,7 @@ async function init(): Promise<void> {
   initBlink();
   initPrompt(getTab);
   initSettings();
+  initAiSettings();
   byId("editTextBtn").addEventListener("click", openEditor);
   byId("bubbleModeBtn").addEventListener("click", () => void openBubble());
   installTextEffect();

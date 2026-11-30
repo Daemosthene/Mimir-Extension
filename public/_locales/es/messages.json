@@ -475,5 +475,149 @@
   },
   "welcomeProBody": {
     "message": "Resumir, explicar, definir y traducir son gratis. Pro desbloquea el uso ilimitado de todas las herramientas, incluidas la revisión socrática, las tarjetas, las citas y las preguntas sobre imágenes."
+  },
+  "tool_chat": {
+    "message": "Chatear con esta página"
+  },
+  "tool_rewrite": {
+    "message": "Reescribir"
+  },
+  "menuChat": {
+    "message": "Chatear con esta página"
+  },
+  "menuRewrite": {
+    "message": "Reescribir con Mimir"
+  },
+  "rewrite_professional": {
+    "message": "Hacerlo profesional"
+  },
+  "rewrite_grammar": {
+    "message": "Corregir ortografía y gramática"
+  },
+  "rewrite_shorter": {
+    "message": "Hacerlo más corto"
+  },
+  "rewrite_friendlier": {
+    "message": "Hacerlo más cercano"
+  },
+  "rewriteSelectFirst": {
+    "message": "Selecciona el texto que quieres que Mimir reescriba y vuelve a intentarlo."
+  },
+  "rewriteWorking": {
+    "message": "Mimir está reescribiendo tu texto…"
+  },
+  "rewriteDone": {
+    "message": "Reescrito. Pulsa Ctrl+Z para deshacer."
+  },
+  "rewriteMoved": {
+    "message": "La selección cambió mientras Mimir trabajaba, así que no se reemplazó nada. Copia la reescritura:"
+  },
+  "chatTitle": {
+    "message": "Chat"
+  },
+  "chatHint": {
+    "message": "Pregunta lo que quieras sobre esta página. Mimir responde a partir de su contenido."
+  },
+  "chatLabel": {
+    "message": "Conversación"
+  },
+  "engineSetting": {
+    "message": "Procesamiento de IA"
+  },
+  "engineAuto": {
+    "message": "Automático (en este dispositivo cuando sea posible)"
+  },
+  "engineDeviceOnly": {
+    "message": "Solo en este dispositivo"
+  },
+  "engineCloudOnly": {
+    "message": "Siempre en la nube de Mimir"
+  },
+  "engineHelp": {
+    "message": "La IA en el dispositivo usa el modelo integrado de Chrome: es gratis y tu texto nunca sale de tu computadora. Se encarga de Resumir, Explicar, Traducir, Definición y el chat de la página; las demás herramientas usan la nube de Mimir."
+  },
+  "engineDevice": {
+    "message": "En este dispositivo"
+  },
+  "engineDeviceShort": {
+    "message": "en el dispositivo"
+  },
+  "engineDeviceTitle": {
+    "message": "Procesado por la IA integrada de Chrome. Este texto no salió de tu computadora."
+  },
+  "engineCloud": {
+    "message": "Nube"
+  },
+  "engineCloudTitle": {
+    "message": "Procesado por el servidor de Mimir."
+  },
+  "deviceReady": {
+    "message": "La IA en el dispositivo está lista: las herramientas gratuitas se ejecutan de forma privada en esta computadora."
+  },
+  "deviceDownloadable": {
+    "message": "La IA en el dispositivo está disponible para esta computadora. Descárgala para usar las herramientas gratuitas de forma privada."
+  },
+  "deviceDownloading": {
+    "message": "Descargando la IA en el dispositivo…"
+  },
+  "deviceUnsupported": {
+    "message": "La IA en el dispositivo no está disponible en esta computadora, así que Mimir usa su nube."
+  },
+  "deviceNotDownloaded": {
+    "message": "La IA en el dispositivo aún no se ha descargado."
+  },
+  "deviceDownload": {
+    "message": "Descargar IA en el dispositivo"
+  },
+  "history": {
+    "message": "Historial"
+  },
+  "historySearch": {
+    "message": "Buscar en el historial"
+  },
+  "historyEmpty": {
+    "message": "Todavía no hay nada guardado. Los resultados que obtengas aparecerán aquí."
+  },
+  "historyOff": {
+    "message": "Guardar el historial está desactivado en Ajustes."
+  },
+  "historyClear": {
+    "message": "Borrar historial"
+  },
+  "historyClearConfirm": {
+    "message": "¿Eliminar todos los resultados guardados? No se puede deshacer."
+  },
+  "historyCleared": {
+    "message": "Historial borrado"
+  },
+  "historyDeleteItem": {
+    "message": "Eliminar $1"
+  },
+  "historyExport": {
+    "message": "Exportar todo"
+  },
+  "historySave": {
+    "message": "Guardar historial"
+  },
+  "historyHelp": {
+    "message": "Los resultados se guardan solo en este navegador, nunca en el servidor de Mimir."
+  },
+  "exportMarkdown": {
+    "message": "Descargar como Markdown"
+  },
+  "exportCopyMarkdown": {
+    "message": "Copiar como Markdown"
+  },
+  "exportAnki": {
+    "message": "Descargar para Anki"
+  },
+  "mdSource": {
+    "message": "Fuente"
+  },
+  "mdYou": {
+    "message": "Tú"
+  },
+  "youtubeTranscriptOf": {
+    "message": "Transcripción: $1"
   }
 }

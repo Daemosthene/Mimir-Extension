@@ -24,6 +24,8 @@ export const TOOL_IDS: Readonly<Record<string, string>> = {
   "AI Detector": "aiDetector",
   "Enter Prompt": "enterPrompt",
   "Blink": "blink",
+  "Chat": "chat",
+  "Rewrite": "rewrite",
   "Essay Response": "enterPrompt",
   "Answer MCQ": "enterPrompt",
   "Generate Essay": "enterPrompt"
@@ -33,7 +35,7 @@ export const TOOL_IDS: Readonly<Record<string, string>> = {
 export const TOOL_ICONS: Readonly<Record<string, string>> = {
   summarize: "📄", eli5: "🧒", translate: "🌐", definition: "📖", professional: "💼",
   socratic: "🤔", dailyBrief: "📅", citation: "📚", flashcards: "🎴", uploadImage: "📷",
-  aiDetector: "🤖", enterPrompt: "📝", blink: "⚡"
+  aiDetector: "🤖", enterPrompt: "📝", blink: "⚡", chat: "💬", rewrite: "✍️"
 };
 
 /** Translated display name for a server action (falls back to the action itself). */
@@ -91,8 +93,12 @@ export const COMMAND_TOOLS: Readonly<Record<string, string>> = {
 /** Free users get one use per day of these; Pro is unlimited. Must match the server. */
 export const GATED_TOOLS: ReadonlySet<string> = new Set([
   "Turn Professional", "Socratic Review", "Daily Brief", "Citation Finder",
-  "Flashcard Generator", "Upload Image", "Enter Prompt", "Blink", "AI Detector"
+  "Flashcard Generator", "Upload Image", "Enter Prompt", "Blink", "AI Detector", "Rewrite"
 ]);
+
+/** Styles for "Rewrite with Mimir" on text you're typing (server-side whitelist). */
+export const REWRITE_STYLES = ["professional", "grammar", "shorter", "friendlier"] as const;
+export type RewriteStyle = (typeof REWRITE_STYLES)[number];
 
 /** Server actions that count as "Enter Prompt" for the free limit. */
 export const PROMPT_ACTIONS: ReadonlySet<string> = new Set(["Enter Prompt", "Essay Response", "Answer MCQ", "Generate Essay"]);

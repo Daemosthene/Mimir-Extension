@@ -19,6 +19,10 @@ Chrome MV3 extension built with **WXT + TypeScript** (`src/`). See README.md for
   `python scripts/locales.py`, then use `t("key")` or a `data-i18n*` attribute. Tool *action names* sent
   to the server are never translated; use `toolLabel()` for display. `tests/unit/i18n.test.ts` fails on
   missing keys.
+- **AI routing goes through `src/lib/ai/engine.ts`** (`runAction` / `runChat`). Only `DEVICE_TOOLS` may run
+  on-device; in "device" mode never fall back to the cloud. Built-in AI calls can be slow or hang: keep the
+  timeouts and the availability cache in `ondevice.ts`, and never start a model download without a click.
+- **History is local-only** (`src/lib/history.ts`); respect `historyEnabled`.
 - **Colours must meet WCAG AA.** Use the CSS vars from `applyPalette()` / `paletteFor()`
   (`--accent` for accent text, `--accent-fill` + `--on-accent` for filled buttons), not the raw theme colour.
   The e2e suite runs axe-core on every page.

@@ -1,6 +1,19 @@
 // Local free-use counter (one use per gated tool per day). This only drives the
 // UI — the server enforces the real limits.
+import { browser } from "wxt/browser";
 import { gateName, isGated } from "./tools";
+
+/**
+ * Checks and records one free use of `action` in chrome.storage.local. Works in
+ * any extension context (background, side panel, popup), so pages don't need a
+ * round-trip to the background for it.
+ */
+export async function takeFreeUse(action: string): Promise<boolean> {
+  const { usage, isProUser } = await browser.storage.local.get(["usage", "isProUser"]);
+  const result = consumeFreeUse((usage as UsageLog | undefined) ?? {}, action, { isPro: isProUser === true });
+  if (result.allowed && result.usage !== usage && isGated(action)) await browser.storage.local.set({ usage: result.usage });
+  return result.allowed;
+}
 
 export type UsageLog = Record<string, Record<string, number>>;
 
