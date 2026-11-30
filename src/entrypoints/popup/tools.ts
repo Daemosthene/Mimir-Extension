@@ -1,0 +1,49 @@
+// The tool list. Clicking a tool opens the side panel and has the background
+// read the page and run it there (same path as the right-click menu).
+import { browser } from "wxt/browser";
+import { openSidePanel } from "@/lib/jobs";
+import { send } from "@/lib/messages";
+import { POPUP_TOOLS } from "@/lib/tools";
+import { byId } from "./dom";
+import type { ActiveTab } from "./main";
+
+export function renderTools(getTab: () => ActiveTab | null): void {
+  const list = byId("buttons");
+  for (const tool of POPUP_TOOLS) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "tool";
+
+    const header = document.createElement("div");
+    header.className = "tool-header";
+
+    const button = document.createElement("button");
+    button.className = "action-button";
+    button.type = "button";
+    button.textContent = tool.name;
+    button.dataset.action = tool.name;
+    button.title = tool.description;
+
+    button.addEventListener("click", () => {
+      const tab = getTab();
+      if (!tab) return;
+      // Open first, synchronously, while Chrome still counts this as the user's click.
+      const opening = openSidePanel(tab.windowId);
+      void opening
+        .then(() => send({ type: "runTool", tabId: tab.tabId, action: tool.name }))
+        .finally(() => window.close());
+    });
+
+    const description = document.createElement("div");
+    description.className = "description";
+    description.textContent = tool.description;
+
+    header.appendChild(button);
+    wrapper.append(header, description);
+    list.appendChild(wrapper);
+  }
+}
+
+/** Opens the prompt editor in a new tab. */
+export function openEditor(): void {
+  void browser.tabs.create({ url: browser.runtime.getURL("/prompt-editor.html") });
+}

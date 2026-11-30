@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mimir</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="toolsView" class="view active">
+    <div id="header">
+      <div style="display: flex; align-items: center; gap: 4px;"> <!-- gap reduced from 8px -->
+        <h2 style="margin: 0; text-align: left;">Mimir</h2>
+        <span id="tagline"><em>Think faster. Work smarter.</em></span>
+      </div>
+      <div id="top-controls">
+        <span class="divider" style="display:none;">|</span>
+        <button id="openSettings" class="text-button">Settings</button>
+      </div>
+    </div>
+    
+    <!-- Wrap blink search bar in a container with id for CSS targeting -->
+    <div class="input-container" id="blinkSearchContainer">
+      <!-- blink search bar -->
+      <div id="blinkSpinner" class="mimir-spinner" style="display: none; position: absolute; left: -30px; top: 50%; transform: translateY(-50%); z-index: 2;">
+        <div class="loading-wave">
+          <div class="loading-bar"></div>
+          <div class="loading-bar"></div>
+          <div class="loading-bar"></div>
+          <div class="loading-bar"></div>
+        </div>
+      </div>
+      <input type="text" id="blinkSearch" class="input" placeholder="Blink: Ask for a quick answer...">
+      <span class="icon" id="blinkIcon">
+        <svg width="16px" height="16px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+          <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+          <g id="SVGRepo_iconCarrier">
+            <path opacity="1" d="M14 5H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path opacity="1" d="M14 8H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M21 11.5C21 16.75 16.75 21 11.5 21C6.25 21 2 16.75 2 11.5C2 6.25 6.25 2 11.5 2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            <path opacity="1" d="M22 22L20 20" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+        </svg>
+      </span>
+    </div>
+    
+    <div id="promptSection" style="margin-top: 10px; margin-bottom: 10px; display: none;">
+      <p style="font-size: 12px; color: #aaa; margin: 0 0 5px 0; font-family: sans-serif;">Enter an essay prompt or multiple choice question</p>
+      <textarea id="promptInput" placeholder="Enter your essay prompt or question here..." 
+        style="width: 100%; min-height: 80px; padding: 8px; box-sizing: border-box; border: 1px solid #444; 
+        background-color: #333; color: #fff; border-radius: 4px; margin-bottom: 10px;"></textarea>
+      <div style="display: flex; justify-content: space-between;">
+        <button id="generatePromptBtn" style="background-color: var(--accent-color); color: white; border: none; 
+          padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">Generate Response</button>
+        <button id="cancelPromptBtn" style="background-color: #555; color: white; border: none; 
+          padding: 6px 12px; border-radius: 4px; cursor: pointer;">Cancel</button>
+      </div>
+    </div>
+    
+    <!-- top buttons container -->
+    <div id="topButtonsContainer" style="display: flex; gap: 8px; margin-top: 10px; margin-bottom: 10px;">
+      <button id="enterPromptBtn" style="
+            flex: 0.5;
+            background-color: var(--accent-color);
+            color: white;
+            font-weight: bold;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: block;
+      ">
+        📝 Enter Prompt  
+      </button>
+      <button id="editTextBtn" style="
+            flex: 0.5;
+            background-color: var(--accent-color);
+            color: white;
+            font-weight: bold;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: block;
+      ">
+        ✏️ Edit Text
+      </button>
+      <button id="bubbleModeBtn" style="
+            flex: 0.5;
+            background-color: var(--accent-color);
+            color: white;
+            font-weight: bold;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: block;
+      ">
+        🫧 Bubble Mode
+      </button>
+    </div>
+    <div id="buttons"></div>
+      </div>
+
+  <div id="settingsView" class="view">
+    <div id="settingsHeader">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <button id="backToTools" class="back-button" style="background: none; border: none; color: var(--accent-color); cursor: pointer; font-size: 20px; padding: 0; margin-right: 5px;">←</button>
+        <h2 class="settings-title">Settings</h2>
+      </div>
+    </div>
+
+    <div class="setting-block" id="themeSetting">
+      <div class="setting-row">
+        <label class="label" for="themeSelector">Theme Color</label>
+        <select id="themeSelector" class="checkbox">
+          <option value="default">Default</option>
+          <option value="red">Red</option>
+          <option value="orange">Orange</option>
+          <option value="darkblue">Dark Blue</option>
+          <option value="green">Green</option>
+          <option value="purple">Purple</option>
+          <option value="teal">Teal</option>
+          <option value="yellow">Yellow</option>
+          <option value="white">White</option>
+          <option value="black">Black</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result popup overlay -->
+  <div id="resultPopup" class="result-popup" style="display: none;">
+    <div class="result-popup-content">
+      <button class="result-close-btn" id="resultCloseBtn">&times;</button>
+      <button class="result-copy-btn" id="resultCopyBtn" style="
+        position: absolute;
+        top: 10px;
+        right: 50px;
+        background: var(--accent-color);
+        border: none;
+        color: white;
+        padding: 6px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        font-family: Arial, sans-serif;
+        transition: background-color 0.2s ease;
+      ">Copy</button>
+      <div class="result-header">
+        <div class="result-header-title">Mimir Result</div>
+      </div>
+      <div class="result-body" id="resultPopupText"></div>
+    </div>
+  </div>
+
+  <!-- Upgrade dialog -->
+  <div id="mimir-upgrade-modal" role="dialog" aria-modal="true" aria-labelledby="mimir-upgrade-title" hidden>
+    <div class="mimir-upgrade-modal-content">
+      <div id="mimir-upgrade-title" class="mimir-upgrade-title">Upgrade to Mimir Pro</div>
+      <div id="mimir-upgrade-modal-msg" class="mimir-upgrade-msg"></div>
+      <div id="mimir-upgrade-modal-price" class="mimir-upgrade-price"></div>
+      <button id="mimir-upgrade-modal-btn" type="button" class="mimir-upgrade-go">Go Pro</button>
+      <br>
+      <button id="mimir-upgrade-modal-login" type="button" class="mimir-upgrade-login">Already paid? Log in</button>
+    </div>
+  </div>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mimir</title>
+  <style>
+    @font-face { font-family: "Norse"; src: url("/fonts/norse.bold.otf") format("opentype"); }
+
+    :root {
+      --accent: #4287f5;
+      --bg: #1a1a1a;
+      --surface: #242424;
+      --surface-2: #2e2e2e;
+      --border: #3a3a3a;
+      --text: #f2f2f2;
+      --muted: #a3a3a3;
+      --danger: #e5534b;
+      --radius: 8px;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--bg); color: var(--text);
+      font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex; flex-direction: column;
+    }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+    }
+    .brand { font-family: "Norse", sans-serif; font-size: 26px; color: var(--accent); line-height: 1; flex: 1; }
+    .badge {
+      font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent);
+    }
+    .btn {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 10px; cursor: pointer; font-size: 13px;
+    }
+    .btn:hover { border-color: var(--muted); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn[disabled] { opacity: .5; cursor: default; }
+
+    main { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    .source {
+      font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: baseline; min-width: 0;
+    }
+    .source a { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    details.context { font-size: 12px; color: var(--muted); }
+    details.context summary { cursor: pointer; }
+    details.context p {
+      margin: 6px 0 0; max-height: 140px; overflow-y: auto; white-space: pre-wrap;
+      background: var(--surface); border-radius: 6px; padding: 8px;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 10px; font-size: 12px; cursor: pointer;
+    }
+    .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    .chip .lock { opacity: .7; margin-left: 3px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2 { margin: 0 0 8px; font-size: 15px; }
+    .result { min-height: 48px; word-wrap: break-word; }
+    .result h2, .result h3, .result h4 { margin: 12px 0 4px; font-size: 14px; }
+    .result ul, .result ol { margin: 4px 0; padding-left: 20px; }
+    .result code { background: var(--surface-2); padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+    .result p { margin: 0 0 8px; }
+    .result.streaming::after {
+      content: ""; display: inline-block; width: 7px; height: 14px; margin-left: 2px;
+      background: var(--accent); vertical-align: text-bottom; animation: blink 1s steps(2) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .result-actions { display: flex; gap: 6px; margin-top: 12px; }
+    .error { color: var(--danger); }
+
+    .empty { color: var(--muted); text-align: center; margin: auto 0; padding: 24px 8px; }
+    .empty h1 { color: var(--text); font-size: 16px; margin: 0 0 8px; }
+    kbd {
+      background: var(--surface-2); border: 1px solid var(--border); border-bottom-width: 2px;
+      border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, monospace;
+    }
+    .shortcuts { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; text-align: left; margin: 16px auto 0; max-width: 260px; font-size: 13px; }
+
+    .drop {
+      border: 2px dashed var(--border); border-radius: var(--radius); padding: 28px 12px;
+      text-align: center; color: var(--muted); cursor: pointer;
+    }
+    .drop.over { border-color: var(--accent); color: var(--text); }
+
+    footer { border-top: 1px solid var(--border); padding: 10px 14px; }
+    .ask { display: flex; gap: 6px; }
+    .ask textarea {
+      flex: 1; resize: none; min-height: 38px; max-height: 120px;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px; font: inherit;
+    }
+    [hidden] { display: none !important; }
+
+    .privacy-note { margin-top: 20px; font-size: 12px; }
+    .privacy-note a { color: var(--muted); }
+
+    @media (prefers-reduced-motion: reduce) { .result.streaming::after { animation: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" aria-label="Mimir">Mimir</div>
+    <span id="pro-badge" class="badge" hidden>Pro</span>
+    <button id="upgrade-btn" class="btn primary" type="button" hidden>Go Pro</button>
+  </header>
+
+  <main id="main">
+    <section id="empty" class="empty" aria-live="polite">
+      <h1>Select text, then ask Mimir</h1>
+      <p>Highlight text on any page, right-click, and choose a tool from <strong>Mimir Tools</strong>. Results appear here.</p>
+      <div class="shortcuts" aria-label="Keyboard shortcuts">
+        <kbd>Ctrl+Shift+1</kbd><span>Summarize</span>
+        <kbd>Ctrl+Shift+2</kbd><span>Explain like I'm 5</span>
+        <kbd>Ctrl+Shift+3</kbd><span>Find citations</span>
+        <kbd>Ctrl+Shift+4</kbd><span>Translate</span>
+      </div>
+      <p class="privacy-note">Mimir reads a page only when you run a tool. <a id="privacy-link" target="_blank" rel="noopener">Privacy</a></p>
+    </section>
+
+    <section id="workspace" hidden>
+      <div id="source" class="source"></div>
+      <details id="context" class="context">
+        <summary>Text sent to Mimir</summary>
+        <p id="context-text"></p>
+      </details>
+      <div id="chips" class="chips" role="toolbar" aria-label="Run another tool on this text"></div>
+      <article class="card" aria-labelledby="result-title">
+        <h2 id="result-title"></h2>
+        <div id="result" class="result" aria-live="polite"></div>
+        <div class="result-actions">
+          <button id="stop-btn" class="btn" type="button" hidden>Stop</button>
+          <button id="copy-btn" class="btn" type="button" hidden>Copy</button>
+          <button id="retry-btn" class="btn" type="button" hidden>Regenerate</button>
+          <button id="editor-btn" class="btn" type="button" hidden>Open in editor</button>
+        </div>
+      </article>
+    </section>
+
+    <section id="upload" hidden>
+      <article class="card">
+        <h2>Upload Image</h2>
+        <label id="drop" class="drop" tabindex="0">
+          Drop an image here, or click to choose one
+          <input id="file" type="file" accept="image/*" hidden />
+        </label>
+      </article>
+    </section>
+
+    <section id="locked" hidden>
+      <article class="card">
+        <h2 id="locked-title">Pro feature</h2>
+        <p id="locked-msg"></p>
+        <p id="locked-price" class="source"></p>
+        <div class="result-actions">
+          <button id="locked-upgrade" class="btn primary" type="button">Go Pro</button>
+          <button id="locked-login" class="btn" type="button">Already paid? Log in</button>
+          <button id="locked-back" class="btn" type="button" hidden>Back</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer id="ask-bar" hidden>
+    <form id="ask-form" class="ask">
+      <label for="ask-input" hidden>Ask about this text</label>
+      <textarea id="ask-input" rows="1" placeholder="Ask a follow-up about this text…"></textarea>
+      <button class="btn primary" type="submit">Ask</button>
+    </form>
+  </footer>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
