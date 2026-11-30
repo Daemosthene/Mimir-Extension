@@ -3,7 +3,9 @@ import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
 import { apiFetch, friendlyError, getInstallId, isServerUrl } from "@/lib/api";
 import { API_URL, EXTPAY_ID, VERIFY_URL } from "@/lib/config";
-import { openSidePanel, postJob, type PageSource } from "@/lib/jobs";
+import { openSidePanel, postJob, type JobSkill, type PageSource } from "@/lib/jobs";
+import { isPdfUrl } from "@/lib/pdf";
+import { getSkill, listSkills, SKILL_ACTION, SKILLS_KEY } from "@/lib/skills";
 import type { Message } from "@/lib/messages";
 import { iconPaths, isThemeKey } from "@/lib/theme";
 import { t } from "@/lib/i18n";
@@ -86,6 +88,7 @@ export default defineBackground(() => {
     }
     browser.contextMenus.create({ id: "sep-chat", parentId: "mimir_menu", type: "separator", contexts: ["selection", "page"] });
     browser.contextMenus.create({ id: "Chat", parentId: "mimir_menu", title: t("menuChat"), contexts: ["selection", "page"] });
+    await rebuildSkillMenus();
 
     // Text you're typing: rewrite in place
     browser.contextMenus.create({ id: "mimir_rewrite", title: t("menuRewrite"), contexts: ["editable"] });
@@ -99,6 +102,22 @@ export default defineBackground(() => {
 
   browser.runtime.onStartup.addListener(() => {
     void verifyProStatus();
+  });
+
+  // ---------------------------------------------------- skills in the menu
+  // Menus outlive the service worker, so rebuild from scratch: removing the
+  // "My skills" parent removes its children too.
+  async function rebuildSkillMenus(): Promise<void> {
+    await browser.contextMenus.remove("skills").catch(() => {});
+    const skills = await listSkills();
+    if (!skills.length) return;
+    browser.contextMenus.create({ id: "skills", parentId: "mimir_menu", title: t("menuSkills"), contexts: ["selection", "page"] });
+    for (const skill of skills) {
+      browser.contextMenus.create({ id: `skill:${skill.id}`, parentId: "skills", title: skill.name, contexts: ["selection", "page"] });
+    }
+  }
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes[SKILLS_KEY]) void rebuildSkillMenus();
   });
 
   async function setIcon(theme: unknown): Promise<void> {
@@ -147,13 +166,30 @@ export default defineBackground(() => {
   }
 
   /** Gathers text from the tab and posts a job for the (already opening) side panel. */
-  async function runTool(tabId: number, action: string, selectedText?: string): Promise<void> {
+  async function runTool(tabId: number, action: string, selectedText?: string, skillId?: string): Promise<void> {
+    let skill: JobSkill | undefined;
+    if (skillId) {
+      const found = await getSkill(skillId);
+      if (!found) return postJob({ kind: "message", action: SKILL_ACTION, message: t("skillMissing") });
+      skill = { id: found.id, name: found.name, instructions: found.instructions };
+    }
     if (action === "Upload Image") {
       if (!(await checkAccess(action))) return postJob({ kind: "locked", action, message: lockedMessage() });
       return postJob({ kind: "upload", action });
     }
 
     const ctx = await getPageContext(tabId);
+
+    // PDFs: Chrome's viewer can't be scripted, so the side panel fetches the file
+    // (after asking for permission to that site) unless text was selected.
+    if (!ctx && !selectedText) {
+      // tabs.get throws synchronously on a bad ID, so wrap it rather than .catch() it.
+      const tab = await Promise.resolve().then(() => browser.tabs.get(tabId)).catch(() => null);
+      if (tab?.url && isPdfUrl(tab.url)) {
+        if (tab.url.startsWith("file:")) return postJob({ kind: "message", action, message: t("pdfLocalFile") });
+        return postJob({ kind: "pdf", action, url: tab.url, title: tab.title || "", skill });
+      }
+    }
     const selection = selectedText || ctx?.selection || "";
     let pageText = ctx?.pageText || "";
     let source: PageSource | null = ctx ? { title: ctx.title, url: ctx.url, fromSelection: !!selection } : null;
@@ -177,6 +213,8 @@ export default defineBackground(() => {
       return postJob({ kind: "message", action, message });
     }
     if (action === "Chat") return postJob({ kind: "chat", text, source }); // panel checks limits per question
+    // Skills run free on-device when possible; the panel checks the limit only before using the cloud.
+    if (skill) return postJob({ kind: "tool", action: SKILL_ACTION, text, source, skill });
     if (!(await checkAccess(action))) return postJob({ kind: "locked", action, message: lockedMessage() });
 
     return postJob({ kind: "tool", action, text, source });
@@ -234,6 +272,12 @@ export default defineBackground(() => {
       void rewriteInPlace(tab.id, id.slice("rewrite:".length) as RewriteStyle, info.selectionText);
       return;
     }
+    if (id === "skills") return;
+    if (id.startsWith("skill:")) {
+      const opening = openSidePanel(tab.windowId); // first: needs the user gesture
+      void opening.then(() => runTool(tab.id!, SKILL_ACTION, info.selectionText?.trim(), id.slice("skill:".length)));
+      return;
+    }
     const opening = openSidePanel(tab.windowId); // first: needs the user gesture
     void opening.then(() => runTool(tab.id!, String(info.menuItemId), info.selectionText?.trim()));
   });
@@ -261,7 +305,14 @@ export default defineBackground(() => {
         void rewriteInPlace(message.tabId, message.style).then(sendResponse);
         return true;
       case "runTool": // from the popup, which already opened the side panel
-        void runTool(message.tabId, message.action).then(() => sendResponse({ ok: true }));
+        // Always reply, even on failure, so the sender never waits on a closed channel.
+        void runTool(message.tabId, message.action, undefined, message.skillId).then(
+          () => sendResponse({ ok: true }),
+          (err: unknown) => {
+            console.error("runTool failed:", err);
+            sendResponse({ ok: false, error: String(err) });
+          }
+        );
         return true;
       case "setIconByTheme":
         void setIcon(message.theme);

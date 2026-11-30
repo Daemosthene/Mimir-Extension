@@ -16,6 +16,9 @@ export default defineConfig({
     permissions: ["contextMenus", "scripting", "activeTab", "storage", "alarms", "sidePanel"],
     // No "all websites" access: pages are read only via activeTab after a user action.
     host_permissions: [`${SERVER_ORIGIN}/*`, "https://extensionpay.com/*"],
+    // Requested per site, only when the user runs a tool on a PDF (Chrome's PDF viewer
+    // can't be scripted, so Mimir downloads the file to read its text).
+    optional_host_permissions: ["https://*/*", "http://*/*"],
     icons: { 16: "icons/default-16.png", 32: "icons/default-32.png", 48: "icons/default-48.png", 128: "icons/default-128.png" },
     action: {
       default_title: "Mimir",
@@ -28,7 +31,9 @@ export default defineConfig({
       translate: { suggested_key: { default: "Ctrl+Shift+4" }, description: "__MSG_cmdTranslate__" }
     },
     content_security_policy: {
-      extension_pages: `script-src 'self'; object-src 'self'; connect-src 'self' ${SERVER_ORIGIN} https://extensionpay.com; media-src 'self' blob:`
+      // connect-src allows https:/http: so the side panel can download a PDF the user chose to
+      // read; which sites it can actually reach is still governed by (optional) host permissions.
+      extension_pages: `script-src 'self'; object-src 'self'; connect-src 'self' https: http:; media-src 'self' blob:`
     }
   }
 });

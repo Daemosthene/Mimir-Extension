@@ -7,6 +7,7 @@ import { installPaletteShortcut, type PaletteItem } from "@/lib/palette";
 import { downloadDeviceModels, ENGINE_KEY, getEngineMode, overallDeviceStatus } from "@/lib/ai/ondevice";
 import { clearHistory, historyEnabled, HISTORY_ENABLED_KEY } from "@/lib/history";
 import { openSidePanel, postJob } from "@/lib/jobs";
+import { listSkills, SKILL_ACTION, type Skill } from "@/lib/skills";
 import { getTheme, isThemeKey } from "@/lib/theme";
 import { POPUP_TOOLS, TOOL_ICONS, TOOL_IDS, toolLabel } from "@/lib/tools";
 import { initBlink } from "./blink";
@@ -25,6 +26,7 @@ export interface ActiveTab {
 
 // Looked up once on open, so click handlers can open the side panel synchronously.
 let activeTab: ActiveTab | null = null;
+let skills: Skill[] = [];
 const getTab = () => activeTab;
 
 function showSettings(on: boolean): void {
@@ -129,6 +131,10 @@ function paletteItems(): PaletteItem[] {
     { id: "prompt", label: toolLabel("Enter Prompt"), icon: TOOL_ICONS.enterPrompt, run: () => byId("enterPromptBtn").click() },
     { id: "chat", label: t("menuChat"), icon: TOOL_ICONS.chat, hint: t("paletteHintSidePanel"), run: () => runToolInPanel(activeTab, "Chat") },
     { id: "history", label: t("history"), icon: "🕘", hint: t("paletteHintSidePanel"), run: openHistoryPanel },
+    ...skills.map((skill) => ({
+      id: `skill:${skill.id}`, label: skill.name, icon: "✨", hint: t("paletteHintSidePanel"),
+      run: () => runToolInPanel(activeTab, SKILL_ACTION, skill.id)
+    })),
     { id: "editor", label: t("editText"), icon: "✏️", run: openEditor },
     { id: "bubble", label: t("bubbleMode"), icon: "🫧", run: () => void openBubble() },
     { id: "settings", label: t("settings"), icon: "⚙️", run: () => showSettings(true) },
@@ -140,6 +146,7 @@ async function init(): Promise<void> {
   localizeDom(); // before the text effect splits button labels into spans
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (tab?.id !== undefined) activeTab = { tabId: tab.id, windowId: tab.windowId };
+  skills = await listSkills();
 
   renderTools(getTab);
   initResultDialog();

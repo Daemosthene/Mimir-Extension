@@ -87,13 +87,13 @@
     "message": "Macht aus Notizen oder Artikeln tabulatorgetrennte, Anki-kompatible Karteikarten."
   },
   "tooldesc_uploadImage": {
-    "message": "Lade ein Bild hoch, um Text daraus zu lesen und Antworten zu finden."
+    "message": "Lade ein Bild hoch, um seinen Text zu lesen und Erklärungen zu erhalten."
   },
   "tooldesc_aiDetector": {
     "message": "Erkennt, ob ein Text von einer KI oder einem Menschen stammt."
   },
   "tooldesc_enterPrompt": {
-    "message": "Stelle eine eigene Frage oder ein Aufsatzthema."
+    "message": "Stelle eine Frage, übe mit einer Übungsfrage oder lass dir beim Planen deines Textes helfen."
   },
   "tooldesc_blink": {
     "message": "Erhalte eine schnelle Antwort in einer Zeile."
@@ -228,10 +228,10 @@
     "message": "Bitte gib eine Frage ein."
   },
   "enterPromptLabel": {
-    "message": "Gib ein Aufsatzthema oder eine Multiple-Choice-Frage ein"
+    "message": "Stelle eine Frage, füge eine Übungsfrage ein oder beschreibe, was du schreibst"
   },
   "enterPromptPlaceholder": {
-    "message": "Gib deine Anweisung oder Frage ein…"
+    "message": "Gib deine Frage ein oder beschreibe, was du schreibst…"
   },
   "promptEmpty": {
     "message": "Bitte gib zuerst eine Anweisung ein."
@@ -351,7 +351,7 @@
     "message": "Anweisung"
   },
   "editorPromptPlaceholder": {
-    "message": "Gib hier deine Anweisung ein…"
+    "message": "Beschreibe, was du schreibst, oder füge deinen Entwurf für Feedback ein…"
   },
   "editorToolbar": {
     "message": "Formatierung"
@@ -399,10 +399,10 @@
     "message": "Doppelt"
   },
   "humanize": {
-    "message": "Natürlicher formulieren"
+    "message": "Stil variieren"
   },
   "humanizeTitle": {
-    "message": "In natürlicherem akademischem Stil umformulieren"
+    "message": "Satzbau und Wortwahl deines eigenen Textes variieren"
   },
   "humanizeEmpty": {
     "message": "Kein Text zum Umformulieren. Erzeuge oder füge zuerst eine Antwort ein."
@@ -619,5 +619,107 @@
   },
   "youtubeTranscriptOf": {
     "message": "Transkript: $1"
+  },
+  "tool_custom": {
+    "message": "Mein Skill"
+  },
+  "menuSkills": {
+    "message": "Meine Skills"
+  },
+  "skills": {
+    "message": "Skills"
+  },
+  "skillsManage": {
+    "message": "Skills verwalten"
+  },
+  "skillsHelp": {
+    "message": "Skills sind deine eigenen Anweisungen, gespeichert zur Wiederverwendung. Wende sie hier, über die Schaltflächen unter einem Ergebnis, mit Strg+K oder über das Kontextmenü auf beliebigen Text an. Sie laufen kostenlos auf diesem Gerät, wenn die KI auf dem Gerät bereit ist."
+  },
+  "skillNew": {
+    "message": "Neuer Skill"
+  },
+  "skillName": {
+    "message": "Name"
+  },
+  "skillNamePlaceholder": {
+    "message": "z. B. Lernzettel"
+  },
+  "skillInstructions": {
+    "message": "Anweisungen"
+  },
+  "skillInstructionsPlaceholder": {
+    "message": "Sag Mimir, was mit dem Text passieren soll, z. B. „Mach daraus einen Lernzettel mit drei Fragen zur Selbstkontrolle.“"
+  },
+  "skillCount": {
+    "message": "$1 / $2 Zeichen"
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "skillEdit": {
+    "message": "$1 bearbeiten"
+  },
+  "skillDelete": {
+    "message": "$1 löschen"
+  },
+  "skillDeleteConfirm": {
+    "message": "Den Skill „$1“ löschen?"
+  },
+  "skillRunOnText": {
+    "message": "$1 auf diesen Text anwenden"
+  },
+  "skillRunOnPage": {
+    "message": "$1 auf die aktuelle Seite anwenden"
+  },
+  "skillExamplesTitle": {
+    "message": "Mit einem Beispiel beginnen:"
+  },
+  "skillErrorName": {
+    "message": "Gib dem Skill einen Namen."
+  },
+  "skillErrorInstructions": {
+    "message": "Beschreibe, was der Skill tun soll."
+  },
+  "skillErrorTooMany": {
+    "message": "Du hast das Maximum von 30 Skills erreicht. Lösche einen, um einen neuen hinzuzufügen."
+  },
+  "skillErrorDuplicate": {
+    "message": "Du hast bereits einen Skill mit diesem Namen."
+  },
+  "skillMissing": {
+    "message": "Diesen Skill gibt es nicht mehr."
+  },
+  "pdfPermission": {
+    "message": "Das ist ein PDF. Um es zu lesen, braucht Mimir die Berechtigung, PDFs von $1 herunterzuladen. Die Datei wird auf deinem Computer gelesen."
+  },
+  "pdfAllow": {
+    "message": "Erlauben und fortfahren"
+  },
+  "pdfReading": {
+    "message": "PDF wird gelesen…"
+  },
+  "pdfDenied": {
+    "message": "Die Berechtigung wurde nicht erteilt, daher kann Mimir dieses PDF nicht lesen. Du kannst trotzdem Text darin markieren und das Kontextmenü nutzen."
+  },
+  "pdfNoText": {
+    "message": "Dieses PDF enthält keinen markierbaren Text (vielleicht ist es ein Scan). Versuche „Bild hochladen“ mit einem Screenshot."
+  },
+  "pdfTooLarge": {
+    "message": "Dieses PDF ist zu groß (über 30 MB)."
+  },
+  "pdfFailed": {
+    "message": "Dieses PDF konnte nicht gelesen werden: $1"
+  },
+  "pdfTruncated": {
+    "message": "Nur der erste Teil dieses langen PDFs wurde gelesen."
+  },
+  "pdfLocalFile": {
+    "message": "Mimir kann keine PDFs öffnen, die auf deinem Computer gespeichert sind. Markiere den benötigten Text und nutze das Kontextmenü, oder öffne das PDF von einer Website."
+  },
+  "editorPlan": {
+    "message": "Gliederung und Feedback erhalten"
+  },
+  "pdfTimeout": {
+    "message": "Das Lesen dieses PDFs hat zu lange gedauert."
   }
 }

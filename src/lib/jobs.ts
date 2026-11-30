@@ -8,8 +8,16 @@ export interface PageSource {
   fromSelection: boolean;
 }
 
+/** A skill carried with a job (snapshot, so edits don't change a running job). */
+export interface JobSkill {
+  id: string;
+  name: string;
+  instructions: string;
+}
+
 export type JobInput =
-  | { kind: "tool"; action: string; text: string; source: PageSource | null }
+  | { kind: "tool"; action: string; text: string; source: PageSource | null; skill?: JobSkill }
+  | { kind: "pdf"; action: string; url: string; title: string; skill?: JobSkill }
   | { kind: "prompt"; action: string; text: string }
   | { kind: "chat"; text: string; source: PageSource | null }
   | { kind: "history" }

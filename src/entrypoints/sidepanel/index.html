@@ -168,6 +168,18 @@
     .device-status { margin-top: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
     progress { width: 160px; accent-color: var(--accent-fill); }
 
+    .section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .section-head h2 { flex: 1; margin: 0; font-size: 15px; }
+    .skill-form { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .skill-form label { font-size: 13px; font-weight: 600; }
+    .skill-form input, .skill-form textarea {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px; font: inherit; resize: vertical;
+    }
+    .skill-form .error:empty { display: none; }
+    .chip.skill { border-style: dashed; }
+    .skill-actions { display: flex; flex-direction: column; gap: 4px; }
+
     @media (prefers-reduced-motion: reduce) { .msg.assistant.streaming::after { animation: none; } }
   </style>
 </head>
@@ -175,7 +187,8 @@
   <header>
     <div class="brand">Mimir</div>
     <span id="pro-badge" class="badge" hidden>Pro</span>
-    <button id="history-btn" class="btn icon-btn" type="button" aria-pressed="false"><span aria-hidden="true">🕘 </span><span data-i18n="history"></span></button>
+    <button id="skills-btn" class="btn icon-btn" type="button" aria-pressed="false" data-i18n-title="skills"><span aria-hidden="true">✨</span><span class="visually-hidden" data-i18n="skills"></span></button>
+    <button id="history-btn" class="btn icon-btn" type="button" aria-pressed="false" data-i18n-title="history"><span aria-hidden="true">🕘</span><span class="visually-hidden" data-i18n="history"></span></button>
     <button id="palette-btn" class="btn icon-btn" type="button"><span id="palette-key" aria-hidden="true">Ctrl+K</span><span class="visually-hidden" data-i18n="paletteTitle"></span></button>
     <button id="upgrade-btn" class="btn primary" type="button" data-i18n="goPro" hidden></button>
   </header>
@@ -253,6 +266,42 @@
           <button id="locked-back" class="btn" type="button" data-i18n="back" hidden></button>
         </div>
       </article>
+    </section>
+
+    <section id="pdf" hidden>
+      <article class="card">
+        <h2 id="pdf-title"></h2>
+        <p id="pdf-msg"></p>
+        <p id="pdf-status" class="muted" role="status"></p>
+        <div class="result-actions">
+          <button id="pdf-allow" class="btn primary" type="button" data-i18n="pdfAllow" hidden></button>
+        </div>
+      </article>
+    </section>
+
+    <section id="skills" aria-labelledby="skills-title" hidden>
+      <div class="section-head">
+        <h2 id="skills-title" data-i18n="skills"></h2>
+        <button id="skill-new" class="btn" type="button" data-i18n="skillNew"></button>
+      </div>
+      <p class="muted" data-i18n="skillsHelp"></p>
+      <form id="skill-form" class="card skill-form" hidden novalidate>
+        <label for="skill-name" data-i18n="skillName"></label>
+        <input id="skill-name" type="text" maxlength="60" autocomplete="off" data-i18n-placeholder="skillNamePlaceholder">
+        <label for="skill-instructions" data-i18n="skillInstructions"></label>
+        <textarea id="skill-instructions" rows="6" maxlength="2000" aria-describedby="skill-count" data-i18n-placeholder="skillInstructionsPlaceholder"></textarea>
+        <span id="skill-count" class="muted"></span>
+        <p id="skill-error" class="error" role="alert"></p>
+        <div class="result-actions">
+          <button class="btn primary" type="submit" data-i18n="save"></button>
+          <button id="skill-cancel" class="btn" type="button" data-i18n="cancel"></button>
+        </div>
+      </form>
+      <ul id="skills-list" class="history-list"></ul>
+      <div id="skill-examples" hidden>
+        <p class="muted" data-i18n="skillExamplesTitle"></p>
+        <div id="skill-example-buttons" class="chips"></div>
+      </div>
     </section>
 
     <section id="history" aria-labelledby="history-title" hidden>

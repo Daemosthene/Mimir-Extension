@@ -23,6 +23,8 @@ export interface HistoryEntry {
   engine: Engine;
   /** Follow-up conversation, if any. */
   messages?: ChatMessage[];
+  /** For action "Custom": the skill's name and instructions at the time. */
+  skill?: { name: string; instructions: string };
 }
 
 export const HISTORY_KEY = "history";

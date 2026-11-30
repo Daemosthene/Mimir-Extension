@@ -8,11 +8,11 @@ import { byId } from "./dom";
 import type { ActiveTab } from "./main";
 
 /** Must run inside a click/key event: opens the side panel before anything async. */
-export function runToolInPanel(tab: ActiveTab | null, action: string): void {
+export function runToolInPanel(tab: ActiveTab | null, action: string, skillId?: string): void {
   if (!tab) return;
   const opening = openSidePanel(tab.windowId);
   void opening
-    .then(() => send({ type: "runTool", tabId: tab.tabId, action }))
+    .then(() => send({ type: "runTool", tabId: tab.tabId, action, skillId }))
     .finally(() => window.close());
 }
 

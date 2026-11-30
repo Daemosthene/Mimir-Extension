@@ -87,13 +87,13 @@
     "message": "Transforme des notes ou articles en fiches compatibles Anki, séparées par des tabulations."
   },
   "tooldesc_uploadImage": {
-    "message": "Importez une image pour en extraire le texte et trouver des réponses."
+    "message": "Importez une image pour lire son texte et obtenir des explications."
   },
   "tooldesc_aiDetector": {
     "message": "Détecte si un texte a été généré par une IA ou écrit par une personne."
   },
   "tooldesc_enterPrompt": {
-    "message": "Posez votre propre question ou sujet de rédaction."
+    "message": "Posez une question, entraînez-vous sur une question d'exercice ou faites-vous aider pour planifier votre texte."
   },
   "tooldesc_blink": {
     "message": "Obtenez une réponse rapide en une ligne."
@@ -228,10 +228,10 @@
     "message": "Veuillez saisir une question."
   },
   "enterPromptLabel": {
-    "message": "Saisissez un sujet de rédaction ou une question à choix multiples"
+    "message": "Posez une question, collez une question d'exercice ou décrivez ce que vous écrivez"
   },
   "enterPromptPlaceholder": {
-    "message": "Saisissez votre consigne ou question…"
+    "message": "Saisissez votre question ou décrivez ce que vous écrivez…"
   },
   "promptEmpty": {
     "message": "Saisissez d'abord une consigne."
@@ -351,7 +351,7 @@
     "message": "Consigne"
   },
   "editorPromptPlaceholder": {
-    "message": "Saisissez votre consigne ici…"
+    "message": "Décrivez ce que vous écrivez ou collez votre brouillon pour obtenir des retours…"
   },
   "editorToolbar": {
     "message": "Mise en forme"
@@ -399,10 +399,10 @@
     "message": "Double"
   },
   "humanize": {
-    "message": "Humaniser"
+    "message": "Varier le style"
   },
   "humanizeTitle": {
-    "message": "Reformuler dans un style académique plus naturel"
+    "message": "Variez la structure des phrases et le vocabulaire de votre propre texte"
   },
   "humanizeEmpty": {
     "message": "Aucun texte à reformuler. Générez ou collez d'abord une réponse."
@@ -619,5 +619,107 @@
   },
   "youtubeTranscriptOf": {
     "message": "Transcription : $1"
+  },
+  "tool_custom": {
+    "message": "Ma compétence"
+  },
+  "menuSkills": {
+    "message": "Mes compétences"
+  },
+  "skills": {
+    "message": "Compétences"
+  },
+  "skillsManage": {
+    "message": "Gérer les compétences"
+  },
+  "skillsHelp": {
+    "message": "Les compétences sont vos propres instructions, enregistrées pour être réutilisées. Lancez-les sur n'importe quel texte depuis ici, les boutons sous un résultat, Ctrl+K ou le menu contextuel. Elles sont gratuites sur cet appareil quand l'IA sur l'appareil est prête."
+  },
+  "skillNew": {
+    "message": "Nouvelle compétence"
+  },
+  "skillName": {
+    "message": "Nom"
+  },
+  "skillNamePlaceholder": {
+    "message": "ex. Fiches de révision"
+  },
+  "skillInstructions": {
+    "message": "Instructions"
+  },
+  "skillInstructionsPlaceholder": {
+    "message": "Dites à Mimir quoi faire du texte, ex. « Transforme ceci en fiches de révision avec trois questions d'auto-évaluation. »"
+  },
+  "skillCount": {
+    "message": "$1 / $2 caractères"
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "skillEdit": {
+    "message": "Modifier $1"
+  },
+  "skillDelete": {
+    "message": "Supprimer $1"
+  },
+  "skillDeleteConfirm": {
+    "message": "Supprimer la compétence « $1 » ?"
+  },
+  "skillRunOnText": {
+    "message": "Lancer $1 sur ce texte"
+  },
+  "skillRunOnPage": {
+    "message": "Lancer $1 sur la page actuelle"
+  },
+  "skillExamplesTitle": {
+    "message": "Partir d'un exemple :"
+  },
+  "skillErrorName": {
+    "message": "Donnez un nom à la compétence."
+  },
+  "skillErrorInstructions": {
+    "message": "Indiquez ce que la compétence doit faire."
+  },
+  "skillErrorTooMany": {
+    "message": "Vous avez atteint le maximum de 30 compétences. Supprimez-en une pour en ajouter une autre."
+  },
+  "skillErrorDuplicate": {
+    "message": "Vous avez déjà une compétence portant ce nom."
+  },
+  "skillMissing": {
+    "message": "Cette compétence n'existe plus."
+  },
+  "pdfPermission": {
+    "message": "Ceci est un PDF. Pour le lire, Mimir a besoin de l'autorisation de télécharger les PDF de $1. Le fichier est lu sur votre ordinateur."
+  },
+  "pdfAllow": {
+    "message": "Autoriser et continuer"
+  },
+  "pdfReading": {
+    "message": "Lecture du PDF…"
+  },
+  "pdfDenied": {
+    "message": "L'autorisation n'a pas été accordée, Mimir ne peut donc pas lire ce PDF. Vous pouvez toujours y sélectionner du texte et utiliser le menu contextuel."
+  },
+  "pdfNoText": {
+    "message": "Ce PDF ne contient pas de texte sélectionnable (il s'agit peut-être d'une image numérisée). Essayez Importer une image avec une capture d'écran."
+  },
+  "pdfTooLarge": {
+    "message": "Ce PDF est trop volumineux (plus de 30 Mo)."
+  },
+  "pdfFailed": {
+    "message": "Impossible de lire ce PDF : $1"
+  },
+  "pdfTruncated": {
+    "message": "Seule la première partie de ce long PDF a été lue."
+  },
+  "pdfLocalFile": {
+    "message": "Mimir ne peut pas ouvrir les PDF enregistrés sur votre ordinateur. Sélectionnez le texte nécessaire et utilisez le menu contextuel, ou ouvrez le PDF depuis un site web."
+  },
+  "editorPlan": {
+    "message": "Obtenir un plan et des retours"
+  },
+  "pdfTimeout": {
+    "message": "La lecture de ce PDF a pris trop de temps."
   }
 }

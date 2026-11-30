@@ -11,7 +11,7 @@ export type DeviceStatus = "available" | "downloadable" | "downloading" | "unava
 export const ENGINE_KEY = "engine";
 
 /** Tools that can run on-device ("Chat" = questions about the page). */
-export const DEVICE_TOOLS: ReadonlySet<string> = new Set(["Summarize", "Explain Like I'm 5", "Translate Text", "Definition", "Chat"]);
+export const DEVICE_TOOLS: ReadonlySet<string> = new Set(["Summarize", "Explain Like I'm 5", "Translate Text", "Definition", "Chat", "Custom"]);
 
 /** Thrown when on-device AI can't handle a request; callers fall back to the cloud. */
 export class DeviceUnavailable extends Error {
@@ -166,13 +166,15 @@ async function collect(stream: AsyncIterable<string>, onChunk: (full: string) =>
 export interface DeviceRunOptions {
   signal?: AbortSignal;
   onChunk: (full: string) => void;
+  /** A skill's instructions (action "Custom"). */
+  instructions?: string;
 }
 
 /**
  * Runs `action` on-device. Throws DeviceUnavailable when the model isn't ready (or
  * fails), so the caller can use the cloud instead. Never starts a download.
  */
-export async function runOnDevice(action: string, text: string, { signal, onChunk }: DeviceRunOptions): Promise<string> {
+export async function runOnDevice(action: string, text: string, { signal, onChunk, instructions }: DeviceRunOptions): Promise<string> {
   const status = await deviceStatus(action);
   if (status !== "available") throw new DeviceUnavailable(status);
   const input = text.slice(0, DEVICE_INPUT_MAX);
@@ -202,7 +204,12 @@ export async function runOnDevice(action: string, text: string, { signal, onChun
     const session = await create(g.LanguageModel!, {
       ...LM_IO,
       signal,
-      initialPrompts: [{ role: "system", content: SYSTEM_PROMPTS[action] ?? "You are Mimir, a helpful reading assistant. Answer in English." }]
+      initialPrompts: [{
+        role: "system",
+        content: action === "Custom" && instructions
+          ? `Follow these instructions, applying them to the text the user gives you:\n${instructions}`
+          : SYSTEM_PROMPTS[action] ?? "You are Mimir, a helpful reading assistant. Answer in English."
+      }]
     });
     handle = session;
     return await collect(session.promptStreaming(input, { signal }), onChunk);

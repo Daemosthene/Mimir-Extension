@@ -13,7 +13,11 @@ import {
   type ChatMessage, type Engine, type HistoryEntry
 } from "@/lib/history";
 import { localizeDom, t } from "@/lib/i18n";
-import { JOB_FRESH_MS, JOB_KEY, type Job, type PageSource } from "@/lib/jobs";
+import { JOB_FRESH_MS, JOB_KEY, type Job, type JobSkill, type PageSource } from "@/lib/jobs";
+import { extractPdfText, originPattern, PDF_MAX_BYTES, pdfFileName } from "@/lib/pdf";
+import { listSkills, SKILL_ACTION, SKILLS_KEY, type Skill } from "@/lib/skills";
+// pdf.js "legacy" build: the modern one needs very recent Chrome features and hung in Chrome 139.
+import pdfWorkerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import { renderMarkdown } from "@/lib/markdown";
 import { send } from "@/lib/messages";
 import { installPaletteShortcut, openPalette, type PaletteItem } from "@/lib/palette";
@@ -22,6 +26,7 @@ import { applyPalette } from "@/lib/theme";
 import { CHIP_TOOLS, isGated, lockedMessage, POPUP_TOOLS, TOOL_ICONS, TOOL_IDS, toolLabel } from "@/lib/tools";
 import { takeFreeUse } from "@/lib/usage";
 import { entryTitle, renderHistoryList } from "./history-view";
+import { renderSkills, wireSkillsView } from "./skills-view";
 
 const extpay = ExtPay(EXTPAY_ID);
 
@@ -31,7 +36,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   return el as T;
 };
 
-type Section = "empty" | "workspace" | "upload" | "locked" | "history";
+type Section = "empty" | "workspace" | "upload" | "locked" | "history" | "skills" | "pdf";
 
 const state = {
   job: null as Job | null,
@@ -48,17 +53,24 @@ const state = {
   controller: null as AbortController | null,
   isPro: false,
   showChips: false,
-  /** Last section before opening history, to return to. */
-  previous: "empty" as Section
+  /** Last section before opening history/skills, to return to. */
+  previous: "empty" as Section,
+  /** The skill shown in the result card (action "Custom"). */
+  skill: null as JobSkill | null,
+  skills: [] as Skill[],
+  pdfJob: null as Extract<Job, { kind: "pdf" }> | null
 };
+
+const resultTitle = () => (state.skill ? state.skill.name : state.action ? toolLabel(state.action) : t("chatTitle"));
 
 // ---------------------------------------------------------------- rendering
 
 function show(section: Section): void {
   state.section = section;
-  for (const id of ["empty", "workspace", "upload", "locked", "history"] as const) $(id).hidden = id !== section;
+  for (const id of ["empty", "workspace", "upload", "locked", "history", "skills", "pdf"] as const) $(id).hidden = id !== section;
   $("ask-bar").hidden = section !== "workspace" || !state.text;
   $("history-btn").setAttribute("aria-pressed", String(section === "history"));
+  $("skills-btn").setAttribute("aria-pressed", String(section === "skills"));
 }
 
 function setResult(text: string, { streaming = false, error = false } = {}): void {
@@ -130,6 +142,15 @@ function renderChips(): void {
     }
     b.addEventListener("click", () => void runGated(tool, state.text));
     return b;
+  }), ...state.skills.map((skill) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip skill";
+    b.dataset.skill = skill.id;
+    b.textContent = `✨ ${skill.name}`;
+    b.setAttribute("aria-pressed", String(state.skill?.id === skill.id));
+    b.addEventListener("click", () => void runTool(SKILL_ACTION, state.text, skill));
+    return b;
   }));
 }
 
@@ -173,6 +194,7 @@ function openWorkspace(text: string, source: PageSource | null, { chips = true, 
   state.historyId = null;
   state.showChips = chips;
   state.action = null;
+  state.skill = null;
   renderSource(source, text);
   renderChips();
   renderThread();
@@ -190,11 +212,12 @@ function deviceMessage(status: DeviceStatus | "error"): string {
   return status === "downloadable" || status === "downloading" ? t("deviceNotDownloaded") : t("deviceUnsupported");
 }
 
-async function runTool(action: string, text: string): Promise<void> {
+async function runTool(action: string, text: string, skill: JobSkill | null = null): Promise<void> {
   state.controller?.abort();
   const controller = new AbortController();
   state.controller = controller;
   state.action = action;
+  state.skill = skill ? { id: skill.id, name: skill.name, instructions: skill.instructions } : null;
   state.text = text;
   state.messages = [];
   state.historyId = null;
@@ -202,7 +225,7 @@ async function runTool(action: string, text: string): Promise<void> {
   $("result-card").hidden = false;
   $("chat-hint").hidden = true;
   $("device-retry").hidden = true;
-  $("result-title").textContent = toolLabel(action);
+  $("result-title").textContent = resultTitle();
   renderChips();
   show("workspace");
   setResult("", { streaming: true });
@@ -213,7 +236,10 @@ async function runTool(action: string, text: string): Promise<void> {
   try {
     outcome = await runAction(action, text, {
       signal: controller.signal,
-      onChunk: (full) => { if (state.controller === controller) setResult(full, { streaming: true }); }
+      instructions: skill?.instructions,
+      onChunk: (full) => { if (state.controller === controller) setResult(full, { streaming: true }); },
+      // Skills are free on-device; on the cloud they count as Enter Prompt.
+      allowCloud: skill ? async () => state.isPro || (await takeFreeUse(SKILL_ACTION)) : undefined
     });
   } catch (err) {
     if ((err as Error).name === "AbortError") {
@@ -231,13 +257,16 @@ async function runTool(action: string, text: string): Promise<void> {
       setResult(outcome.text || t("noResult"));
       setEngineBadge(outcome.engine);
       if (outcome.text) {
-        const entry = await addHistory({ action, input: text, result: outcome.text, source: state.source, engine: outcome.engine });
+        const entry = await addHistory({
+          action, input: text, result: outcome.text, source: state.source, engine: outcome.engine,
+          ...(skill ? { skill: { name: skill.name, instructions: skill.instructions } } : {})
+        });
         state.historyId = entry?.id ?? null;
       }
       break;
     case "locked":
       finishRun(controller);
-      return showLocked(action, outcome.message || lockedMessage());
+      return showLocked(skill ? "Enter Prompt" : action, outcome.message || lockedMessage());
     case "error":
       setResult(outcome.message, { error: true });
       setEngineBadge(outcome.engine);
@@ -275,7 +304,7 @@ async function ask(question: string): Promise<void> {
   $("stop-btn").hidden = false;
 
   const context = state.resultText && state.action
-    ? `${state.text}\n\n(${toolLabel(state.action)} result shown to the user:)\n${state.resultText}`
+    ? `${state.text}\n\n(${resultTitle()} result shown to the user:)\n${state.resultText}`
     : state.text;
   const finish = () => {
     if (state.controller === controller) state.controller = null;
@@ -362,13 +391,13 @@ function currentEntry(): Pick<HistoryEntry, "action" | "result" | "source" | "cr
 const markdownLabels = () => ({ sourceLabel: t("mdSource"), askedLabel: t("mdYou"), answerLabel: "Mimir" });
 
 function exportMarkdown(): void {
-  const title = state.action ? toolLabel(state.action) : t("chatTitle");
+  const title = resultTitle();
   const md = toMarkdown(currentEntry(), { title, ...markdownLabels() });
   downloadText(`${slugify(`${title} ${state.source?.title ?? ""}`)}.md`, md);
 }
 
 async function copyMarkdown(): Promise<void> {
-  const title = state.action ? toolLabel(state.action) : t("chatTitle");
+  const title = resultTitle();
   await navigator.clipboard.writeText(toMarkdown(currentEntry(), { title, ...markdownLabels() })).catch(() => {});
 }
 
@@ -420,6 +449,7 @@ function openHistoryEntry(entry: HistoryEntry): void {
   state.messages = [...(entry.messages ?? [])];
   if (!isChat) {
     state.action = entry.action;
+    state.skill = entry.skill ? { id: "", ...entry.skill } : null;
     $("result-title").textContent = entryTitle(entry);
     setResult(entry.result);
     setEngineBadge(entry.engine);
@@ -438,7 +468,10 @@ function handleJob(job: Job | undefined): void {
   switch (job.kind) {
     case "tool":
       openWorkspace(job.text, job.source);
-      void runTool(job.action, job.text); // background already checked the free limit
+      void runTool(job.action, job.text, job.skill ?? null); // background already checked the free limit
+      break;
+    case "pdf":
+      void handlePdfJob(job);
       break;
     case "prompt":
       openWorkspace(job.text, null, { chips: false });
@@ -469,6 +502,97 @@ function handleJob(job: Job | undefined): void {
       $("editor-btn").hidden = true;
       $("export").hidden = true;
       break;
+  }
+}
+
+// ----------------------------------------------------------------- skills
+
+const skillsOptions = {
+  canRun: () => Boolean(state.text && state.showChips),
+  run: (skill: Skill) => void runSkill(skill)
+};
+
+async function refreshSkills(): Promise<void> {
+  state.skills = await listSkills();
+  if (state.showChips) renderChips();
+  if (state.section === "skills") await renderSkills(skillsOptions);
+}
+
+/** Runs a skill on the current text, or on the active tab when there's none. */
+async function runSkill(skill: Skill): Promise<void> {
+  if (state.text && state.showChips) {
+    show("workspace");
+    return runTool(SKILL_ACTION, state.text, skill);
+  }
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id !== undefined) await send({ type: "runTool", tabId: tab.id, action: SKILL_ACTION, skillId: skill.id });
+}
+
+function toggleSkills(): void {
+  if (state.section === "skills") {
+    show(state.previous === "skills" || state.previous === "history" ? "empty" : state.previous);
+    return;
+  }
+  if (state.section !== "history") state.previous = state.section;
+  show("skills");
+  void renderSkills(skillsOptions);
+  $("skill-new").focus();
+}
+
+// ------------------------------------------------------------------- PDFs
+
+async function handlePdfJob(job: Extract<Job, { kind: "pdf" }>): Promise<void> {
+  state.pdfJob = job;
+  const host = new URL(job.url).host;
+  $("pdf-title").textContent = job.skill?.name ?? (job.action === "Chat" ? t("menuChat") : toolLabel(job.action));
+  $("pdf-msg").textContent = t("pdfPermission", host);
+  $("pdf-status").textContent = "";
+  $("pdf-allow").hidden = true;
+  show("pdf");
+  const granted = await browser.permissions.contains({ origins: [originPattern(job.url)] }).catch(() => false);
+  if (granted) return readPdf(job);
+  $("pdf-allow").hidden = false;
+  $("pdf-allow").focus();
+}
+
+/** A damaged or unusual PDF shouldn't leave "Reading…" on screen forever. */
+function withPdfTimeout<T>(work: Promise<T>, ms = 60_000): Promise<T> {
+  return Promise.race([work, new Promise<T>((_, reject) => setTimeout(() => reject(new Error(t("pdfTimeout"))), ms))]);
+}
+
+async function readPdf(job: Extract<Job, { kind: "pdf" }>): Promise<void> {
+  $("pdf-allow").hidden = true;
+  $("pdf-status").textContent = t("pdfReading");
+  try {
+    // no-store: don't keep users' PDFs in the browser cache.
+    const res = await fetch(job.url, { credentials: "include", cache: "no-store" });
+    if (!res.ok) throw new Error(t("msgRequestFailed", res.status));
+    if (Number(res.headers.get("content-length") ?? 0) > PDF_MAX_BYTES) throw new Error(t("pdfTooLarge"));
+    const bytes = await res.arrayBuffer();
+    if (bytes.byteLength > PDF_MAX_BYTES) throw new Error(t("pdfTooLarge"));
+    const { text, truncated } = await withPdfTimeout(extractPdfText(bytes, {
+      load: () => import("pdfjs-dist/legacy/build/pdf.mjs") as never, // lazy: only loads when a PDF is opened
+      workerSrc: pdfWorkerUrl
+    }));
+    if (!text.trim()) {
+      $("pdf-status").textContent = t("pdfNoText");
+      return;
+    }
+    $("pdf-status").textContent = "";
+    const source: PageSource = { title: job.title || pdfFileName(job.url), url: job.url, fromSelection: false };
+    const body = truncated ? `${text}\n\n[${t("pdfTruncated")}]` : text;
+    if (job.action === "Chat") {
+      openWorkspace(body, source, { chatOnly: true });
+      $("ask-input").focus();
+      return;
+    }
+    if (!job.skill && isGated(job.action) && !state.isPro && !(await takeFreeUse(job.action))) {
+      return showLocked(job.action, lockedMessage());
+    }
+    openWorkspace(body, source);
+    await runTool(job.action, body, job.skill ?? null);
+  } catch (err) {
+    $("pdf-status").textContent = t("pdfFailed", friendlyError(err));
   }
 }
 
@@ -527,7 +651,8 @@ function wire(): void {
   $("locked-back").addEventListener("click", () => show("workspace"));
   $("stop-btn").addEventListener("click", () => state.controller?.abort());
   $("retry-btn").addEventListener("click", () => {
-    if (state.action) void runGated(state.action, state.text);
+    if (state.skill) void runTool(SKILL_ACTION, state.text, state.skill);
+    else if (state.action) void runGated(state.action, state.text);
   });
   $("copy-btn").addEventListener("click", async () => {
     const btn = $("copy-btn");
@@ -558,6 +683,17 @@ function wire(): void {
   }));
 
   $("history-btn").addEventListener("click", toggleHistory);
+  $("skills-btn").addEventListener("click", toggleSkills);
+  wireSkillsView(skillsOptions);
+  // Must call permissions.request() straight from the click (it needs the gesture).
+  $("pdf-allow").addEventListener("click", () => {
+    const job = state.pdfJob;
+    if (!job) return;
+    void browser.permissions.request({ origins: [originPattern(job.url)] }).then((granted) => {
+      if (granted) void readPdf(job);
+      else $("pdf-status").textContent = t("pdfDenied");
+    });
+  });
   $("history-search").addEventListener("input", () => void renderHistory());
   $("history-export").addEventListener("click", () => void exportAllHistory());
   $("history-clear").addEventListener("click", async () => {
@@ -607,6 +743,7 @@ function wire(): void {
     if (area === "local" && changes.theme) void applyTheme();
     if (area === "local" && changes.engine) void refreshDeviceStatus();
     if (area === "local" && (changes[HISTORY_KEY] || changes.historyEnabled) && state.section === "history") void renderHistory();
+    if (area === "local" && changes[SKILLS_KEY]) void refreshSkills();
   });
 }
 
@@ -629,6 +766,10 @@ function paletteItems(): PaletteItem[] {
   items.push({ id: "chat", label: t("menuChat"), icon: TOOL_ICONS.chat, hint: t("paletteHintThisPage"), run: () => void runFromPalette("Chat") });
   if (state.text) items.push({ id: "ask", label: t("askLabel"), icon: "💬", run: () => $("ask-input").focus() });
   items.push({ id: "history", label: t("history"), icon: "🕘", run: toggleHistory });
+  for (const skill of state.skills) {
+    items.push({ id: `skill:${skill.id}`, label: skill.name, icon: "✨", hint: onText ? t("paletteHintThisText") : t("paletteHintThisPage"), run: () => void runSkill(skill) });
+  }
+  items.push({ id: "skills", label: t("skillsManage"), icon: "✨", run: toggleSkills });
   if (state.resultText) {
     items.push({ id: "copy", label: t("copy"), icon: "📋", run: () => $("copy-btn").click() });
     items.push({ id: "export-md", label: t("exportMarkdown"), icon: "⬇️", run: exportMarkdown });
@@ -652,7 +793,7 @@ async function init(): Promise<void> {
   $("palette-key").textContent = shortcut; // decorative; the button's name is the hidden label
   paletteBtn.title = `${t("paletteTitle")} (${shortcut})`;
   paletteBtn.addEventListener("click", () => openPalette(paletteItems()));
-  await Promise.all([applyTheme(), refreshPro(), refreshDeviceStatus()]);
+  await Promise.all([applyTheme(), refreshPro(), refreshDeviceStatus(), refreshSkills()]);
   const stored = (await browser.storage.session.get(JOB_KEY))[JOB_KEY] as Job | undefined;
   // Only pick up a job that's fresh (the panel was just opened for it).
   if (stored && Date.now() - stored.createdAt < JOB_FRESH_MS) handleJob(stored);

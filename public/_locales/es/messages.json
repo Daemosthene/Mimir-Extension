@@ -87,13 +87,13 @@
     "message": "Convierte apuntes o artículos en tarjetas compatibles con Anki, separadas por tabulaciones."
   },
   "tooldesc_uploadImage": {
-    "message": "Sube una imagen para extraer el texto y encontrar respuestas."
+    "message": "Sube una imagen para leer su texto y obtener explicaciones."
   },
   "tooldesc_aiDetector": {
     "message": "Detecta si un texto fue generado por IA o escrito por una persona."
   },
   "tooldesc_enterPrompt": {
-    "message": "Haz tu propia pregunta o escribe un tema de redacción."
+    "message": "Haz una pregunta, practica con una pregunta de examen o recibe ayuda para planificar lo que escribes."
   },
   "tooldesc_blink": {
     "message": "Obtén una respuesta rápida de una línea."
@@ -228,10 +228,10 @@
     "message": "Escribe una pregunta."
   },
   "enterPromptLabel": {
-    "message": "Escribe un tema de redacción o una pregunta de opción múltiple"
+    "message": "Haz una pregunta, pega una pregunta de práctica o describe lo que estás escribiendo"
   },
   "enterPromptPlaceholder": {
-    "message": "Escribe tu indicación o pregunta…"
+    "message": "Escribe tu pregunta o describe lo que estás escribiendo…"
   },
   "promptEmpty": {
     "message": "Primero escribe una indicación."
@@ -351,7 +351,7 @@
     "message": "Indicación"
   },
   "editorPromptPlaceholder": {
-    "message": "Escribe tu indicación aquí…"
+    "message": "Describe lo que estás escribiendo o pega tu borrador para recibir comentarios…"
   },
   "editorToolbar": {
     "message": "Formato"
@@ -399,10 +399,10 @@
     "message": "Doble"
   },
   "humanize": {
-    "message": "Humanizar"
+    "message": "Variar estilo"
   },
   "humanizeTitle": {
-    "message": "Reescribir con un estilo académico más natural"
+    "message": "Varía la estructura de las oraciones y las palabras de tu propio texto"
   },
   "humanizeEmpty": {
     "message": "No hay texto para reescribir. Genera o pega una respuesta primero."
@@ -619,5 +619,107 @@
   },
   "youtubeTranscriptOf": {
     "message": "Transcripción: $1"
+  },
+  "tool_custom": {
+    "message": "Mi habilidad"
+  },
+  "menuSkills": {
+    "message": "Mis habilidades"
+  },
+  "skills": {
+    "message": "Habilidades"
+  },
+  "skillsManage": {
+    "message": "Gestionar habilidades"
+  },
+  "skillsHelp": {
+    "message": "Las habilidades son tus propias instrucciones, guardadas para reutilizarlas. Úsalas con cualquier texto desde aquí, los botones bajo un resultado, Ctrl+K o el menú contextual. Son gratis en este dispositivo cuando la IA en el dispositivo está lista."
+  },
+  "skillNew": {
+    "message": "Nueva habilidad"
+  },
+  "skillName": {
+    "message": "Nombre"
+  },
+  "skillNamePlaceholder": {
+    "message": "p. ej., Apuntes de estudio"
+  },
+  "skillInstructions": {
+    "message": "Instrucciones"
+  },
+  "skillInstructionsPlaceholder": {
+    "message": "Dile a Mimir qué hacer con el texto, p. ej., \"Conviértelo en apuntes de estudio con tres preguntas de autoevaluación\"."
+  },
+  "skillCount": {
+    "message": "$1 / $2 caracteres"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "skillEdit": {
+    "message": "Editar $1"
+  },
+  "skillDelete": {
+    "message": "Eliminar $1"
+  },
+  "skillDeleteConfirm": {
+    "message": "¿Eliminar la habilidad \"$1\"?"
+  },
+  "skillRunOnText": {
+    "message": "Usar $1 con este texto"
+  },
+  "skillRunOnPage": {
+    "message": "Usar $1 con la página actual"
+  },
+  "skillExamplesTitle": {
+    "message": "Empieza con un ejemplo:"
+  },
+  "skillErrorName": {
+    "message": "Ponle un nombre a la habilidad."
+  },
+  "skillErrorInstructions": {
+    "message": "Escribe qué debe hacer la habilidad."
+  },
+  "skillErrorTooMany": {
+    "message": "Llegaste al máximo de 30 habilidades. Elimina una para añadir otra."
+  },
+  "skillErrorDuplicate": {
+    "message": "Ya tienes una habilidad con ese nombre."
+  },
+  "skillMissing": {
+    "message": "Esa habilidad ya no existe."
+  },
+  "pdfPermission": {
+    "message": "Esto es un PDF. Para leerlo, Mimir necesita permiso para descargar PDF de $1. El archivo se lee en tu computadora."
+  },
+  "pdfAllow": {
+    "message": "Permitir y continuar"
+  },
+  "pdfReading": {
+    "message": "Leyendo el PDF…"
+  },
+  "pdfDenied": {
+    "message": "No se concedió el permiso, así que Mimir no puede leer este PDF. Aun así puedes seleccionar texto y usar el menú contextual."
+  },
+  "pdfNoText": {
+    "message": "Este PDF no tiene texto seleccionable (puede ser una imagen escaneada). Prueba Subir imagen con una captura de pantalla."
+  },
+  "pdfTooLarge": {
+    "message": "Este PDF es demasiado grande (más de 30 MB)."
+  },
+  "pdfFailed": {
+    "message": "No se pudo leer este PDF: $1"
+  },
+  "pdfTruncated": {
+    "message": "Solo se leyó la primera parte de este PDF largo."
+  },
+  "pdfLocalFile": {
+    "message": "Mimir no puede abrir PDF guardados en tu computadora. Selecciona el texto que necesitas y usa el menú contextual, o abre el PDF desde un sitio web."
+  },
+  "editorPlan": {
+    "message": "Obtener esquema y comentarios"
+  },
+  "pdfTimeout": {
+    "message": "La lectura de este PDF tardó demasiado."
   }
 }

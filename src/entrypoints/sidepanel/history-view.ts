@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { toolLabel } from "@/lib/tools";
 
 export function entryTitle(entry: HistoryEntry): string {
+  if (entry.skill) return entry.skill.name;
   return entry.action === "Chat" ? t("chatTitle") : toolLabel(entry.action);
 }
 

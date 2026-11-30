@@ -11,6 +11,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "@playwright/test";
+import { makePdf } from "../fixtures/make-pdf.mjs";
 
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = "1"; // route() the service worker too
 
@@ -544,9 +545,98 @@ try {
   await settingsPopup.evaluate(() => chrome.storage.local.set({ engine: "auto", historyEnabled: true }));
   await settingsPopup.close();
 
+
+  // ======================= Skills, PDFs, study aids ==========================
+  ok("PDF access is optional, not requested at install", JSON.stringify(shipped.optional_host_permissions) === JSON.stringify(["https://*/*", "http://*/*"]) && !shipped.host_permissions.includes("https://*/*"));
+  await sw.evaluate(() => chrome.storage.local.set({ isProUser: false, usage: {}, engine: "auto", historyEnabled: true }));
+  await p3b.close(); // one side panel at a time, as in a real window
+  const sk = await ctx.newPage();
+  sk.on("pageerror", (e) => { if (!auditing && !isAxeEvalError(e)) pageErrors.push(`skills: ${e.message}`); });
+  await sk.goto(pageUrl("sidepanel"));
+  await sk.bringToFront();
+  await wait(500);
+  await sk.click("#skills-btn");
+  await wait(300);
+  ok("skills view offers starter examples", (await sk.locator("#skill-example-buttons .chip").count()) === 3);
+  await audit(sk, "skills view");
+  await sk.locator("#skill-example-buttons .chip").first().click();
+  ok("example fills the form", (await sk.inputValue("#skill-name")) === "Study notes");
+  await audit(sk, "skill form");
+  await shot(sk, "skills", { width: 380, height: 640 });
+  await sk.fill("#skill-name", "");
+  await sk.click('#skill-form button[type="submit"]');
+  ok("skill form validates the name", (await sk.textContent("#skill-error")).includes("name"));
+  await sk.fill("#skill-name", "Study notes");
+  await sk.click('#skill-form button[type="submit"]');
+  await wait(400);
+  ok("saved skill appears in the list", (await sk.locator("#skills-list li").count()) === 1 && (await sk.isHidden("#skill-form")));
+  const skillMenu = await sw.evaluate(() => new Promise((r) => chrome.contextMenus.update("skills", {}, () => r(!chrome.runtime.lastError))));
+  ok("skills appear in the right-click menu", skillMenu === true);
+
+  const skillId = await sw.evaluate(() => chrome.storage.local.get("skills").then((r) => r.skills[0].id));
+  calls.length = 0;
+  await sk.evaluate(([id, sid]) => chrome.runtime.sendMessage({ type: "runTool", tabId: id, action: "Custom", skillId: sid }), [tabId, skillId]);
+  await sk.waitForFunction(() => document.getElementById("result").textContent.includes("answer"), null, { timeout: 10000 }).catch(() => {});
+  const skillReq = calls.find((c) => c.host === "mimir" && c.method === "POST");
+  const skillBody = skillReq && JSON.parse(skillReq.body);
+  ok("skill runs with its instructions", skillBody?.action === "Custom" && skillBody.instructions.startsWith("Turn this into concise study notes") && skillBody.text.includes("mitochondria"), JSON.stringify(skillBody)?.slice(0, 200));
+  ok("result is titled with the skill's name", (await sk.textContent("#result-title")) === "Study notes");
+  ok("skill chip appears under results", (await sk.locator(".chip.skill").count()) === 1);
+  await sk.keyboard.press("Control+k");
+  await sk.keyboard.type("study");
+  ok("skills are in the command palette", (await sk.locator(".mimir-palette li[role=option]").count()) >= 1 && (await sk.textContent(".mimir-palette")).includes("Study notes"));
+  await sk.keyboard.press("Escape");
+  const skillEntry = await sw.evaluate(() => chrome.storage.local.get("history").then((r) => r.history[0]));
+  ok("history remembers which skill ran", skillEntry?.skill?.name === "Study notes");
+
+  await sk.close();
+
   ok("no page errors", pageErrors.length === 0, JSON.stringify(pageErrors));
 } finally {
   await ctx.close();
+}
+
+// ---- PDFs (own browser session: a long-running context made this flaky in the harness) ----
+try {
+  const pdfCtx = await launch(path.join(work, "profile-pdf"));
+  const pdfCalls = [];
+  await pdfCtx.route(`${SERVER}/**`, (route) => {
+    const req = route.request();
+    if (req.method() === "OPTIONS") return route.fulfill({ status: 200, headers: cors });
+    pdfCalls.push(JSON.parse(req.postData() || "{}"));
+    return route.fulfill({ status: 200, headers: cors, contentType: "text/plain; charset=utf-8", body: "PDF summary answer" });
+  });
+  await pdfCtx.route(`${TEST_SITE}/docs/cells.pdf`, (r) => r.fulfill({
+    status: 200, contentType: "application/pdf",
+    body: makePdf([["Cell biology notes", "Mitochondria produce ATP for the cell."], ["Ribosomes build proteins."]])
+  }));
+  let [pdfSw] = pdfCtx.serviceWorkers();
+  if (!pdfSw) pdfSw = await pdfCtx.waitForEvent("serviceworker");
+  const pdfPanel = await pdfCtx.newPage();
+  const pdfErrors = [];
+  pdfPanel.on("pageerror", (e) => { if (!auditing && !isAxeEvalError(e)) pdfErrors.push(e.message); });
+  await pdfPanel.goto(`chrome-extension://${new URL(pdfSw.url()).host}/sidepanel.html`);
+  await wait(500);
+
+  // A site Mimir hasn't been allowed on yet: ask first.
+  await pdfPanel.evaluate(() => chrome.storage.session.set({ mimirJob: { kind: "pdf", action: "Summarize", url: "https://other.test/paper.pdf", title: "Paper", id: crypto.randomUUID(), createdAt: Date.now() } }));
+  await wait(600);
+  ok("PDF on a new site asks for permission first", (await pdfPanel.isVisible("#pdf-allow")) && (await pdfPanel.textContent("#pdf-msg")).includes("other.test"));
+
+  // An allowed site (the test manifest grants example.test): read and summarize.
+  await pdfPanel.evaluate((site) => chrome.storage.session.set({ mimirJob: { kind: "pdf", action: "Summarize", url: `${site}/docs/cells.pdf`, title: "Cells PDF", id: crypto.randomUUID(), createdAt: Date.now() } }), TEST_SITE);
+  await pdfPanel.waitForFunction(() => document.getElementById("result").textContent.includes("PDF summary"), null, { timeout: 15000 }).catch(() => {});
+  const pdfBody = pdfCalls.find((b) => b.action === "Summarize");
+  ok("PDF text is extracted and summarized", Boolean(pdfBody?.text.includes("Mitochondria produce ATP") && pdfBody.text.includes("Ribosomes build proteins")), JSON.stringify(pdfBody)?.slice(0, 200));
+  ok("PDF result shows the document as its source", (await pdfPanel.textContent("#source")).includes("Cells PDF"));
+  // Audit last: axe-core is injected into the page and shouldn't run before the flow under test.
+  await pdfPanel.evaluate(() => chrome.storage.session.set({ mimirJob: { kind: "pdf", action: "Summarize", url: "https://other.test/paper.pdf", title: "Paper", id: crypto.randomUUID(), createdAt: Date.now() } }));
+  await wait(600);
+  await audit(pdfPanel, "PDF permission card");
+  ok("no page errors in the PDF session", pdfErrors.length === 0, JSON.stringify(pdfErrors));
+  await pdfCtx.close();
+} catch (err) {
+  ok("PDF session ran", false, String(err));
 }
 
 // ---- Spanish UI ----------------------------------------------------------------

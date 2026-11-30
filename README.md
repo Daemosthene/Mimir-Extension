@@ -25,6 +25,20 @@ and quiz yourself, with results in Chrome's side panel.
 - **Languages:** English, Spanish, French, German and Brazilian Portuguese (follows Chrome's language).
 - First install opens a short welcome page.
 
+### Study aids, not answer machines
+
+Mimir helps people understand and do their own work:
+
+- **Practice questions** (multiple choice / true-false): Mimir explains what each option means and why it is or
+  isn't correct, then gives the best-supported answer and a tip for similar questions.
+- **Writing help** (prompt editor and Enter Prompt): an outline, thesis ideas and feedback on drafts, never a
+  finished essay.
+- **Image questions:** explains the concepts and reasoning, and outlines writing prompts instead of writing them.
+- **Vary style** (prompt editor): varies sentence structure and wording of the user's own text.
+- **AI Detector:** estimates whether text was AI-written.
+
+The prompts live in the server's `lib/prompts.js`.
+
 ### Free and Pro
 
 | | Free | Pro |

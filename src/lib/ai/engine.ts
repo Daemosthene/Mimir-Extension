@@ -19,6 +19,8 @@ export interface RunOptions {
   allowCloud?: () => Promise<boolean>;
   /** Overrides the saved setting (tests, retries). */
   mode?: "auto" | "cloud" | "device";
+  /** A skill's instructions (action "Custom"). */
+  instructions?: string;
 }
 
 async function viaDevice(attempt: () => Promise<string>, mode: string): Promise<RunOutcome | null> {

@@ -9,6 +9,19 @@ store description per language. The manifest descriptions are in `public/_locale
 
 **Privacy policy URL:** `https://mimir-server-daemosthene-mimir-extension.vercel.app/privacy`
 
+## Positioning (keep the listing consistent with this)
+
+Mimir is a **reading and study assistant**. Describe the homework-adjacent tools as study aids, matching what
+they now do:
+
+- Practice questions → "explains each option and why", not "answers your quiz".
+- Writing → "outlines, thesis ideas and feedback on your draft", not "writes your essay".
+- Vary style → "vary the wording of your own writing". Do **not** mention bypassing AI detectors anywhere.
+- Avoid words like "cheat", "homework answers", "undetectable" in the title, description and screenshots.
+
+Suggested short description (≤132 chars, matches `extDescription`):
+> Summarize, explain, translate and rewrite the text you're reading, with results in Chrome's side panel.
+
 ## Single purpose
 
 > Mimir helps you understand and rework text you choose on the web — summarizing, explaining,

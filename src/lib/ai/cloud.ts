@@ -10,12 +10,12 @@ export type CloudOutcome =
   | { status: "locked"; message: string }
   | { status: "error"; message: string };
 
-export async function runCloud(action: string, text: string, { signal, onChunk }: { signal?: AbortSignal; onChunk: (full: string) => void }): Promise<CloudOutcome> {
+export async function runCloud(action: string, text: string, { signal, onChunk, instructions }: { signal?: AbortSignal; onChunk: (full: string) => void; instructions?: string }): Promise<CloudOutcome> {
   try {
     const res = await apiFetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(buildRequestBody(action, text, { stream: true })),
+      body: JSON.stringify(buildRequestBody(action, text, { stream: true, instructions })),
       signal
     });
     if (res.status === 403) {

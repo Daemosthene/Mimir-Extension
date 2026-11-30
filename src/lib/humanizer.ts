@@ -1,5 +1,5 @@
-// Rewrites text with academic transitions, expanded contractions, optional passive
-// voice and synonym swaps. Ported from the old humanizer.js (class only — the rest
+// "Vary style": rewrites text with academic transitions, expanded contractions,
+// optional passive voice and synonym swaps (a style tool for the user's own writing). Ported from the old humanizer.js (class only — the rest
 // of that file targeted page elements that never existed and threw on load).
 import nlp from "compromise";
 

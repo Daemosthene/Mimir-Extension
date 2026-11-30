@@ -5,7 +5,7 @@ import type { RequestBody, RewriteStyle } from "./tools";
 export type Message =
   | { type: "checkAccess"; tool: string }
   | { type: "verifyPro" }
-  | { type: "runTool"; tabId: number; action: string }
+  | { type: "runTool"; tabId: number; action: string; skillId?: string }
   | { type: "rewrite"; tabId: number; style: RewriteStyle }
   | { type: "setIconByTheme"; theme: string }
   | { type: "openUpgrade"; login?: boolean }
@@ -14,7 +14,7 @@ export type Message =
 export interface ResponseMap {
   checkAccess: { allowed: boolean };
   verifyPro: { pro: boolean };
-  runTool: { ok: true };
+  runTool: { ok: boolean; error?: string };
   rewrite: { ok: boolean; text?: string };
   setIconByTheme: undefined;
   openUpgrade: undefined;
