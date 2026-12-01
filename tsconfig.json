@@ -1,0 +1,12 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
+  },
+  "include": [".wxt/wxt.d.ts", "src", "tests/unit", "wxt.config.ts", "vitest.config.ts"]
+}

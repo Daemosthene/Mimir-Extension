@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mimir Editor</title>
+  <link rel="stylesheet" href="./editor.css">
+</head>
+<body>
+  <header class="top-bar">
+    <img id="brandLogo" class="brand-logo" src="/icons/default-48.png" alt="" width="28" height="28">
+    <h1 class="brand-title" data-i18n="editorTitle"></h1>
+    <span id="saveState" class="save-state" role="status" aria-live="polite"></span>
+    <div class="top-actions">
+      <button id="copyBtn" type="button" class="ghost-button" data-i18n-title="copy">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 8h12v12H8z M16 8V4H4v12h4"></path></svg>
+        <span data-i18n="copy"></span>
+      </button>
+      <button id="downloadBtn" type="button" class="ghost-button" data-i18n-title="exportTitle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"></path></svg>
+        <span data-i18n="export"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section id="promptSection" class="ask-card" aria-labelledby="askTitle">
+      <h2 id="askTitle" class="card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"></path></svg>
+        <span data-i18n="editorAskTitle"></span>
+      </h2>
+      <label for="promptInput" class="visually-hidden" data-i18n="editorPromptLabel"></label>
+      <textarea id="promptInput" rows="3" data-i18n-placeholder="editorPromptPlaceholder"></textarea>
+      <div class="ask-actions">
+        <span id="loadingMessage" class="loading" role="status" hidden>
+          <span class="spinner" aria-hidden="true"></span><span data-i18n="generating"></span>
+        </span>
+        <button id="generateBtn" type="button" class="primary-button" data-i18n="editorPlan"></button>
+      </div>
+    </section>
+
+    <section class="doc" aria-labelledby="docLabel">
+      <h2 id="docLabel" class="visually-hidden" data-i18n="editorLabel"></h2>
+      <div id="toolbar" class="toolbar" role="toolbar" data-i18n-aria-label="editorToolbar">
+        <div class="tool-group">
+          <button id="undoBtn" type="button" class="tool" data-i18n-title="editorUndo" data-i18n-aria-label="editorUndo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3"></path></svg></button>
+          <button id="redoBtn" type="button" class="tool" data-i18n-title="editorRedo" data-i18n-aria-label="editorRedo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 14l5-5-5-5 M20 9H9a5 5 0 0 0 0 10h3"></path></svg></button>
+        </div>
+        <div class="tool-group">
+          <select id="blockFormat" class="tool-select" data-i18n-aria-label="blockFormat" data-i18n-title="blockFormat">
+            <option value="p" data-i18n="blockParagraph"></option>
+            <option value="h1" data-i18n="blockH1"></option>
+            <option value="h2" data-i18n="blockH2"></option>
+            <option value="h3" data-i18n="blockH3"></option>
+          </select>
+        </div>
+        <div class="tool-group">
+          <button id="boldBtn" type="button" class="tool" data-i18n-title="bold" data-i18n-aria-label="bold"><strong>B</strong></button>
+          <button id="italicBtn" type="button" class="tool" data-i18n-title="italic" data-i18n-aria-label="italic"><em>I</em></button>
+          <button id="underlineBtn" type="button" class="tool" data-i18n-title="underline" data-i18n-aria-label="underline"><u>U</u></button>
+        </div>
+        <div class="tool-group">
+          <button id="bulletBtn" type="button" class="tool" data-i18n-title="bulletList" data-i18n-aria-label="bulletList"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6h11 M9 12h11 M9 18h11 M4.5 6h.01 M4.5 12h.01 M4.5 18h.01"></path></svg></button>
+          <button id="numberBtn" type="button" class="tool" data-i18n-title="numberList" data-i18n-aria-label="numberList"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 6h10 M10 12h10 M10 18h10 M4 5h1v4 M4 9h2 M4 14.5a1 1 0 0 1 2 0c0 1-2 1.5-2 3h2"></path></svg></button>
+        </div>
+        <div class="tool-group">
+          <button id="alignLeftBtn" type="button" class="tool" data-i18n-title="alignLeft" data-i18n-aria-label="alignLeft"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16 M4 10h10 M4 14h16 M4 18h10"></path></svg></button>
+          <button id="alignCenterBtn" type="button" class="tool" data-i18n-title="alignCenter" data-i18n-aria-label="alignCenter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16 M7 10h10 M4 14h16 M7 18h10"></path></svg></button>
+          <button id="alignRightBtn" type="button" class="tool" data-i18n-title="alignRight" data-i18n-aria-label="alignRight"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16 M10 10h10 M4 14h16 M10 18h10"></path></svg></button>
+          <select id="lineSpacing" class="tool-select" data-i18n-aria-label="lineSpacing" data-i18n-title="lineSpacing">
+            <option value="1.5" data-i18n="spacingSingle"></option>
+            <option value="1.9" data-i18n="spacingOneHalf"></option>
+            <option value="2.3" data-i18n="spacingDouble"></option>
+          </select>
+        </div>
+        <div class="tool-group push">
+          <label for="rewriteStyle" class="visually-hidden" data-i18n="rewriteSelection"></label>
+          <select id="rewriteStyle" class="tool-select">
+            <option value="professional" data-i18n="rewrite_professional"></option>
+            <option value="grammar" data-i18n="rewrite_grammar"></option>
+            <option value="shorter" data-i18n="rewrite_shorter"></option>
+            <option value="friendlier" data-i18n="rewrite_friendlier"></option>
+          </select>
+          <button id="rewriteBtn" type="button" class="tool accent" data-i18n-title="rewriteSelectionHelp">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+            <span data-i18n="rewriteSelection"></span>
+          </button>
+          <button id="humanizeBtn" type="button" class="tool" data-i18n-title="humanizeTitle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 3h5v5 M4 20L21 3 M21 16v5h-5 M15 15l6 6 M4 4l5 5"></path></svg>
+            <span data-i18n="humanize"></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="editor" class="page" contenteditable="true" role="textbox" aria-multiline="true" data-i18n-aria-label="editorLabel" data-i18n-placeholder="editorPagePlaceholder"></div>
+
+      <footer class="status-bar">
+        <span id="stats" class="stats" aria-live="off"></span>
+        <span id="statusMessage" class="status-message" role="status" aria-live="polite"></span>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

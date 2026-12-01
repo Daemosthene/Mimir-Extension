@@ -1,0 +1,322 @@
+/* Popup: 360x600, dark. Layout follows the "Ask first" design (mockup A). */
+
+:root {
+  /* Theme colour variants, set by theme.ts from paletteFor(): */
+  --accent-color: #3974d3; /* filled buttons (kept for older code and tests) */
+  --accent-fill: #3974d3;  /* filled buttons; AA with --on-accent */
+  --on-accent: #ffffff;
+  --accent-text: #5995f6;  /* icons and accent text on the dark surfaces */
+
+  --bg: #1b1c1f;
+  --surface: #24262a;
+  --surface-hover: #2c2f34;
+  --surface-strong: #23262d;
+  --border: #34373c;
+  --divider: #2e3034;
+  --text: #e8eaed;
+  --text-2: #c4c8cf;
+  --text-3: #9aa0a6;
+  --icon: #b4b8bf;
+  --pro: #f0b44c;
+  --on-pro: #1b1405;
+  --focus: var(--accent-text);
+  --radius: 12px;
+  --font: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 360px;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14px/1.4 var(--font);
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+h1, h2, p { margin: 0; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---- views ------------------------------------------------------------ */
+
+.view { display: none; }
+.view.active { display: flex; flex-direction: column; }
+#toolsView { height: 600px; overflow: hidden; }
+#settingsView { min-height: 420px; max-height: 600px; overflow-y: auto; }
+
+/* ---- header ----------------------------------------------------------- */
+
+.top-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px 16px 0;
+}
+.brand-logo { width: 28px; height: 28px; flex-shrink: 0; }
+.brand-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.plan-label { margin-left: auto; font-size: 12px; color: var(--text-3); }
+
+.icon-button {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border: 0; border-radius: 10px; background: transparent; color: var(--icon);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.icon-button:hover { background: var(--surface); color: var(--text); }
+
+/* ---- body: page card + tool groups ------------------------------------ */
+
+.tools-body {
+  flex: 1 1 auto; min-height: 0;
+  padding: 16px 16px 0;
+  display: flex; flex-direction: column; gap: 14px;
+  overflow-y: auto;
+}
+
+.tools-body[hidden] { display: none; }
+
+.page-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border);
+}
+.page-icon {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--accent-text) 16%, var(--surface)); color: var(--accent-text);
+}
+.page-card[data-kind="youtube"] .page-icon { background: color-mix(in srgb, var(--danger) 16%, var(--surface)); color: var(--danger); }
+.page-card[data-kind="restricted"] .page-icon { background: var(--surface-strong); color: var(--icon); }
+.page-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.page-title, .page-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.page-meta { font-size: 11.5px; color: var(--text-3); }
+.page-action {
+  height: 32px; padding: 0 12px; flex-shrink: 0;
+  border: 0; border-radius: 8px;
+  background: var(--accent-fill); color: var(--on-accent);
+  font-size: 12.5px; font-weight: 600;
+}
+.page-action:hover { filter: brightness(1.08); }
+
+.tool-groups { display: flex; flex-direction: column; gap: 14px; }
+.tool-group { display: flex; flex-direction: column; gap: 8px; }
+.group-title {
+  font-size: 12px; font-weight: 600; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.tile-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tile {
+  position: relative; min-height: 66px; padding: 8px 4px;
+  border: 0; border-radius: var(--radius);
+  background: var(--surface); color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font-size: 11.5px; font-weight: 500; line-height: 1.2; text-align: center;
+  overflow-wrap: break-word; hyphens: manual;
+}
+.tile:hover { background: var(--surface-hover); }
+.tile svg { color: var(--accent-text); flex-shrink: 0; }
+.tile .pro-dot { position: absolute; top: 6px; right: 6px; }
+body.is-pro .tile .pro-dot, body.is-pro .tile .pro-text { display: none; }
+
+/* Pro: no Go Pro banner, so the tiles grow into the space it leaves. */
+body.is-pro .tile-grid { gap: 8px; }
+body.is-pro .tile { min-height: 88px; gap: 9px; border-radius: 14px; }
+body.is-pro .tile svg { width: 26px; height: 26px; }
+body.is-pro .tool-group { gap: 10px; }
+
+.pro-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--pro);
+  display: inline-block; flex-shrink: 0;
+}
+
+/* ---- Enter Prompt ------------------------------------------------------ */
+
+.prompt-section {
+  flex: 1 1 auto; min-height: 0;
+  padding: 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.prompt-section[hidden] { display: none; }
+.prompt-label { font-size: 13px; color: var(--text-2); }
+.prompt-input {
+  flex: 1 1 auto; min-height: 160px; resize: none;
+  padding: 12px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  font-size: 14px; line-height: 1.5;
+}
+.prompt-input:focus { border-color: var(--accent-text); outline: none; }
+.prompt-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+.primary-button, .secondary-button {
+  min-height: 40px; padding: 0 16px; border-radius: 10px; font-weight: 600; font-size: 13.5px;
+}
+.primary-button { border: 0; background: var(--accent-fill); color: var(--on-accent); }
+.secondary-button { border: 1px solid var(--border); background: transparent; color: var(--text); }
+.secondary-button:hover { background: var(--surface); }
+
+/* ---- Pro banner + bottom bar -------------------------------------------- */
+
+.pro-banner {
+  margin: 12px 16px; padding: 12px 14px; border-radius: var(--radius);
+  background: var(--surface-strong);
+  display: flex; align-items: center; gap: 12px;
+}
+.pro-banner[hidden] { display: none; }
+.pro-banner .pro-dot { width: 8px; height: 8px; }
+.pro-banner-text { flex: 1 1 auto; font-size: 12.5px; line-height: 1.4; color: var(--text-2); }
+.pro-button {
+  min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px;
+  background: var(--pro); color: var(--on-pro); font-size: 13px; font-weight: 600; flex-shrink: 0;
+}
+.pro-button:hover { filter: brightness(1.06); }
+
+.bottom-nav {
+  margin-top: auto;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--divider);
+}
+.nav-button {
+  min-height: 52px; padding: 4px 2px; border: 0; background: transparent; color: var(--icon);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11px; font-weight: 500; line-height: 1.2; text-align: center;
+}
+.nav-button:hover { color: var(--text); background: var(--surface); }
+
+/* ---- settings ----------------------------------------------------------- */
+
+#settingsView .top-bar { padding-bottom: 4px; }
+.settings-title { font-size: 18px; font-weight: 700; }
+.settings-body { padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 18px; }
+.setting-group { display: flex; flex-direction: column; gap: 8px; }
+.group-label {
+  display: flex; align-items: center; gap: 8px; margin: 0 2px;
+  font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em;
+}
+.group-icon { display: inline-flex; color: var(--accent-text); }
+.setting-card {
+  padding: 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 12px; align-items: flex-start;
+}
+.setting-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.setting-row.stacked { flex-direction: column; align-items: stretch; gap: 8px; }
+.setting-row.stacked .select { max-width: none; width: 100%; }
+.label { font-size: 14px; font-weight: 500; color: var(--text); }
+.select {
+  min-height: 36px; max-width: 170px; padding: 0 10px; border-radius: 8px;
+  background: var(--bg); border: 1px solid var(--border); color: var(--text);
+}
+.setting-help { font-size: 12.5px; line-height: 1.5; color: var(--text-3); }
+.device-status { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); }
+.device-status:has(#deviceStatusText:empty) { display: none; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-text); flex-shrink: 0; }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Pro appearance */
+.pro-pill {
+  margin-left: 2px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; letter-spacing: 0.04em;
+  background: var(--badge-bg, var(--pro)); color: var(--badge-fg, var(--on-pro)); font-weight: 700;
+}
+.pack-field { width: 100%; margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
+.pack-field legend { padding: 0; margin-bottom: 8px; }
+.pack-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pack {
+  position: relative; display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+  padding: 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
+}
+.pack input { position: absolute; opacity: 0; pointer-events: none; }
+.pack:has(input:checked) { border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text); }
+.pack:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pack-preview {
+  height: 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 3px; padding: 4px;
+}
+.pack-preview span { border-radius: 3px; }
+.pack-name { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; }
+.pack-preview span:last-child { display: flex; align-items: center; justify-content: center; }
+.pack-mark { width: 20px; height: 20px; border-radius: 5px; }
+.pack-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pack .lock-icon, .pro-lock { color: var(--text-3); }
+.pro-lock { display: inline-flex; vertical-align: -2px; }
+.pro-lock[hidden] { display: none; }
+.color-controls { display: flex; align-items: center; gap: 8px; }
+#customAccent {
+  width: 40px; height: 32px; padding: 2px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); cursor: pointer;
+}
+.secondary-button.small { min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+
+.swatch {
+  width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent);
+}
+.swatch.selected { outline: 2px solid var(--text); outline-offset: 2px; }
+.swatches.by-pack { opacity: 0.4; pointer-events: none; }
+.select:disabled { opacity: 0.6; }
+
+/* the history toggle as a switch */
+.toggle {
+  appearance: none; width: 40px; height: 22px; margin: 0; flex-shrink: 0; cursor: pointer;
+  border-radius: 999px; background: var(--border); position: relative; transition: background-color 0.15s ease;
+}
+.toggle::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--text-2); transition: transform 0.15s ease;
+}
+.toggle:checked { background: var(--accent-fill); }
+.toggle:checked::after { transform: translateX(18px); background: var(--on-accent); }
+
+.secondary-button.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.secondary-button.danger:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+progress { width: 100%; accent-color: var(--accent-fill); }
+.settings-links { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 0 2px; }
+.settings-links a { color: var(--accent-text); }
+
+/* ---- result dialog (Blink answers, short messages) ----------------------- */
+
+.result-popup {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(0, 0, 0, 0.55); align-items: center; justify-content: center; padding: 16px;
+}
+.result-popup-content {
+  width: 100%; max-height: 520px; display: flex; flex-direction: column; gap: 10px;
+  padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+.result-header { display: flex; align-items: center; gap: 8px; }
+.result-header-title { flex: 1 1 auto; font-size: 15px; font-weight: 600; }
+.result-copy-btn {
+  min-height: 32px; padding: 0 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12.5px; font-weight: 600;
+}
+.result-body {
+  overflow-y: auto; font-size: 14px; line-height: 1.55; color: var(--text); white-space: pre-wrap;
+}
+
+/* ---- upgrade dialog ----------------------------------------------------- */
+
+#mimir-upgrade-modal {
+  position: fixed; inset: 0; z-index: 110; background: rgba(0, 0, 0, 0.6);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+#mimir-upgrade-modal[hidden] { display: none; }
+.mimir-upgrade-modal-content {
+  width: 100%; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 10px; text-align: center;
+}
+.mimir-upgrade-title { font-size: 18px; font-weight: 700; }
+.mimir-upgrade-msg { font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
+.mimir-upgrade-price { font-size: 15px; font-weight: 600; color: var(--pro); }
+.mimir-upgrade-price:empty { display: none; }
+.mimir-upgrade-go { min-height: 42px; width: 100%; }
+.mimir-upgrade-login {
+  min-height: 36px; border: 0; background: transparent; color: var(--accent-text);
+  font-size: 13px; text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile, .nav-button, .icon-button, .page-action { transition: background-color 0.15s ease, color 0.15s ease; }
+}

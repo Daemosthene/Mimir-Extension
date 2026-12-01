@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build output (WXT) — rebuild with `npm run build`
+dist/
+.output/
+.wxt/
+
+# Test artifacts
+test-results/
+playwright-report/
+coverage/
+
+# Local env / secrets
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+dist-old-4.0.2/

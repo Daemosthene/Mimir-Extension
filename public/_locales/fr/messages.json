@@ -1,0 +1,959 @@
+{
+  "extName": {
+    "message": "Mimir"
+  },
+  "extDescription": {
+    "message": "Résumez, expliquez, traduisez et reformulez ce que vous lisez, avec les résultats dans le panneau latéral de Chrome."
+  },
+  "cmdSummarize": {
+    "message": "Lancer Résumer"
+  },
+  "cmdExplain": {
+    "message": "Lancer Explique-moi comme si j'avais 5 ans"
+  },
+  "cmdCite": {
+    "message": "Lancer Recherche de sources"
+  },
+  "cmdTranslate": {
+    "message": "Lancer Traduire le texte"
+  },
+  "menuTitle": {
+    "message": "Outils Mimir"
+  },
+  "tool_summarize": {
+    "message": "Résumer"
+  },
+  "tool_eli5": {
+    "message": "Explique-moi comme si j'avais 5 ans"
+  },
+  "tool_translate": {
+    "message": "Traduire le texte"
+  },
+  "tool_definition": {
+    "message": "Définition"
+  },
+  "tool_professional": {
+    "message": "Ton professionnel"
+  },
+  "tool_socratic": {
+    "message": "Revue socratique"
+  },
+  "tool_dailyBrief": {
+    "message": "Point du jour"
+  },
+  "tool_citation": {
+    "message": "Recherche de sources"
+  },
+  "tool_flashcards": {
+    "message": "Générateur de fiches"
+  },
+  "tool_uploadImage": {
+    "message": "Importer une image"
+  },
+  "tool_aiDetector": {
+    "message": "Détecteur d'IA"
+  },
+  "tool_enterPrompt": {
+    "message": "Saisir une consigne"
+  },
+  "tool_blink": {
+    "message": "Blink"
+  },
+  "tooldesc_summarize": {
+    "message": "Obtenez un résumé du texte sélectionné qui tient compte du contexte."
+  },
+  "tooldesc_eli5": {
+    "message": "Simplifie le texte sélectionné pour qu'un enfant de 5 ans le comprenne."
+  },
+  "tooldesc_translate": {
+    "message": "Traduit en anglais le texte sélectionné ou toute la page, depuis n'importe quelle langue."
+  },
+  "tooldesc_definition": {
+    "message": "Définit un mot ou une expression sélectionnés et peut les simplifier."
+  },
+  "tooldesc_professional": {
+    "message": "Transforme un texte informel en prose professionnelle."
+  },
+  "tooldesc_socratic": {
+    "message": "Pose des questions critiques pour clarifier et mettre à l'épreuve votre raisonnement."
+  },
+  "tooldesc_dailyBrief": {
+    "message": "Résume les notes d'hier, liste les tâches et suggère sur quoi travailler."
+  },
+  "tooldesc_citation": {
+    "message": "Suggère des sources ou références liées au contenu sélectionné."
+  },
+  "tooldesc_flashcards": {
+    "message": "Transforme des notes ou articles en fiches compatibles Anki, séparées par des tabulations."
+  },
+  "tooldesc_uploadImage": {
+    "message": "Importez une image pour lire son texte et obtenir des explications."
+  },
+  "tooldesc_aiDetector": {
+    "message": "Détecte si un texte a été généré par une IA ou écrit par une personne."
+  },
+  "tooldesc_enterPrompt": {
+    "message": "Posez une question, entraînez-vous sur une question d'exercice ou faites-vous aider pour planifier votre texte."
+  },
+  "tooldesc_blink": {
+    "message": "Obtenez une réponse rapide en une ligne."
+  },
+  "msgCantReadPage": {
+    "message": "Mimir ne peut pas lire cette page (les pages du navigateur, le Chrome Web Store et les PDF sont exclus)."
+  },
+  "msgSelectWord": {
+    "message": "Sélectionnez le mot ou l'expression pour $1, puis réessayez."
+  },
+  "msgSelectText": {
+    "message": "Sélectionnez du texte sur la page, puis réessayez."
+  },
+  "msgRequestFailed": {
+    "message": "La requête a échoué ($1). Veuillez réessayer."
+  },
+  "msgEmptyResponse": {
+    "message": "Mimir a renvoyé une réponse vide. Veuillez réessayer."
+  },
+  "msgTimeout": {
+    "message": "La requête a expiré après 30 secondes."
+  },
+  "lockedMessage": {
+    "message": "Vous avez utilisé l'essai gratuit du jour pour cet outil. Passez à Pro pour un usage illimité."
+  },
+  "lockedTitle": {
+    "message": "Fonction Pro"
+  },
+  "lockedTitleTool": {
+    "message": "$1 est une fonction Pro"
+  },
+  "upgradeTitle": {
+    "message": "Passer à Mimir Pro"
+  },
+  "upgradePitch": {
+    "message": "Passez à Pro pour utiliser tous les outils sans limite."
+  },
+  "upgradeLimited": {
+    "message": "$1 est limité à une utilisation par jour pour les comptes gratuits. Passez à Pro pour un accès illimité."
+  },
+  "proPrice": {
+    "message": "Mimir Pro : $1"
+  },
+  "proOnly": {
+    "message": "Pro"
+  },
+  "goPro": {
+    "message": "Passer à Pro"
+  },
+  "alreadyPaid": {
+    "message": "Déjà abonné ? Connectez-vous"
+  },
+  "manageSubscription": {
+    "message": "Gérer l'abonnement"
+  },
+  "tagline": {
+    "message": "Pensez plus vite. Travaillez mieux."
+  },
+  "settings": {
+    "message": "Paramètres"
+  },
+  "back": {
+    "message": "Retour"
+  },
+  "close": {
+    "message": "Fermer"
+  },
+  "closeResult": {
+    "message": "Fermer le résultat"
+  },
+  "cancel": {
+    "message": "Annuler"
+  },
+  "generate": {
+    "message": "Générer la réponse"
+  },
+  "generating": {
+    "message": "Génération de la réponse…"
+  },
+  "ask": {
+    "message": "Demander"
+  },
+  "copy": {
+    "message": "Copier"
+  },
+  "copied": {
+    "message": "Copié !"
+  },
+  "copyFailed": {
+    "message": "Échec de la copie"
+  },
+  "stop": {
+    "message": "Arrêter"
+  },
+  "stopped": {
+    "message": "Arrêté."
+  },
+  "regenerate": {
+    "message": "Régénérer"
+  },
+  "openInEditor": {
+    "message": "Ouvrir dans l'éditeur"
+  },
+  "loading": {
+    "message": "Chargement"
+  },
+  "noResult": {
+    "message": "Aucun résultat renvoyé."
+  },
+  "working": {
+    "message": "$1 en cours…"
+  },
+  "errorPrefix": {
+    "message": "Erreur : $1"
+  },
+  "privacy": {
+    "message": "Confidentialité"
+  },
+  "privacyNote": {
+    "message": "Mimir ne lit une page que lorsque vous lancez un outil."
+  },
+  "blinkPlaceholder": {
+    "message": "Blink : demandez une réponse rapide…"
+  },
+  "blinkLabel": {
+    "message": "Question pour Blink"
+  },
+  "blinkAsk": {
+    "message": "Demander à Blink"
+  },
+  "blinkEmpty": {
+    "message": "Veuillez saisir une question."
+  },
+  "enterPromptLabel": {
+    "message": "Posez une question, collez une question d'exercice ou décrivez ce que vous écrivez"
+  },
+  "enterPromptPlaceholder": {
+    "message": "Saisissez votre question ou décrivez ce que vous écrivez…"
+  },
+  "promptEmpty": {
+    "message": "Saisissez d'abord une consigne."
+  },
+  "editText": {
+    "message": "Modifier le texte"
+  },
+  "themeColor": {
+    "message": "Couleur du thème"
+  },
+  "theme_default": {
+    "message": "Par défaut"
+  },
+  "theme_red": {
+    "message": "Rouge"
+  },
+  "theme_orange": {
+    "message": "Orange"
+  },
+  "theme_darkblue": {
+    "message": "Bleu foncé"
+  },
+  "theme_green": {
+    "message": "Vert"
+  },
+  "theme_purple": {
+    "message": "Violet"
+  },
+  "theme_teal": {
+    "message": "Bleu canard"
+  },
+  "theme_yellow": {
+    "message": "Jaune"
+  },
+  "theme_white": {
+    "message": "Blanc"
+  },
+  "theme_black": {
+    "message": "Noir"
+  },
+  "paletteTitle": {
+    "message": "Palette de commandes"
+  },
+  "paletteOpenTitle": {
+    "message": "Palette de commandes (Ctrl+K)"
+  },
+  "palettePlaceholder": {
+    "message": "Saisissez une commande ou un outil…"
+  },
+  "paletteNoMatches": {
+    "message": "Aucune commande correspondante"
+  },
+  "paletteHint": {
+    "message": "pour toutes les commandes"
+  },
+  "paletteHintSidePanel": {
+    "message": "s'ouvre dans le panneau latéral"
+  },
+  "paletteHintThisText": {
+    "message": "sur ce texte"
+  },
+  "paletteHintThisPage": {
+    "message": "sur la page actuelle"
+  },
+  "emptyTitle": {
+    "message": "Sélectionnez du texte, puis interrogez Mimir"
+  },
+  "emptyBody": {
+    "message": "Surlignez du texte sur n'importe quelle page, faites un clic droit et choisissez un outil dans Outils Mimir. Les résultats s'affichent ici."
+  },
+  "shortcutsLabel": {
+    "message": "Raccourcis clavier"
+  },
+  "textSent": {
+    "message": "Texte envoyé à Mimir"
+  },
+  "chipsLabel": {
+    "message": "Lancer un autre outil sur ce texte"
+  },
+  "selectionFrom": {
+    "message": "Sélection de"
+  },
+  "pageLabel": {
+    "message": "Page :"
+  },
+  "askLabel": {
+    "message": "Poser une autre question"
+  },
+  "askPlaceholder": {
+    "message": "Posez une autre question sur ce texte…"
+  },
+  "dropImage": {
+    "message": "Déposez une image ici ou cliquez pour en choisir une"
+  },
+  "readingImage": {
+    "message": "Lecture de votre image…"
+  },
+  "textFoundInImage": {
+    "message": "Texte trouvé dans l'image :"
+  },
+  "nothingInImage": {
+    "message": "Impossible de lire quoi que ce soit dans cette image."
+  },
+  "editorTitle": {
+    "message": "Éditeur Mimir"
+  },
+  "editorPromptLabel": {
+    "message": "Consigne"
+  },
+  "editorPromptPlaceholder": {
+    "message": "Décrivez ce que vous écrivez ou collez votre brouillon pour obtenir des retours…"
+  },
+  "editorToolbar": {
+    "message": "Mise en forme"
+  },
+  "editorLabel": {
+    "message": "Éditeur de réponse"
+  },
+  "editorLimit": {
+    "message": "Vous avez utilisé la consigne gratuite du jour. Passez à Pro depuis la fenêtre Mimir pour un usage illimité."
+  },
+  "editorGenerated": {
+    "message": "Réponse générée."
+  },
+  "bold": {
+    "message": "Gras"
+  },
+  "italic": {
+    "message": "Italique"
+  },
+  "underline": {
+    "message": "Souligné"
+  },
+  "alignLeft": {
+    "message": "Aligner à gauche"
+  },
+  "alignCenter": {
+    "message": "Centrer"
+  },
+  "alignRight": {
+    "message": "Aligner à droite"
+  },
+  "justify": {
+    "message": "Justifier"
+  },
+  "lineSpacing": {
+    "message": "Interligne"
+  },
+  "spacingSingle": {
+    "message": "Simple"
+  },
+  "spacingOneHalf": {
+    "message": "1,5 ligne"
+  },
+  "spacingDouble": {
+    "message": "Double"
+  },
+  "humanize": {
+    "message": "Varier le style"
+  },
+  "humanizeTitle": {
+    "message": "Variez la structure des phrases et le vocabulaire de votre propre texte"
+  },
+  "humanizeEmpty": {
+    "message": "Aucun texte à reformuler. Générez ou collez d'abord une réponse."
+  },
+  "humanizing": {
+    "message": "Reformulation…"
+  },
+  "humanized": {
+    "message": "Texte reformulé."
+  },
+  "export": {
+    "message": "Exporter"
+  },
+  "exportTitle": {
+    "message": "Télécharger en document Word"
+  },
+  "exported": {
+    "message": "Document exporté."
+  },
+  "welcomeTitle": {
+    "message": "Bienvenue dans Mimir"
+  },
+  "welcomeLead": {
+    "message": "Comprenez et retravaillez tout ce que vous lisez, sans quitter la page."
+  },
+  "welcomeHowTitle": {
+    "message": "Comment ça marche"
+  },
+  "welcomeStep1Title": {
+    "message": "Épinglez Mimir"
+  },
+  "welcomeStep1": {
+    "message": "Cliquez sur l'icône en forme de pièce de puzzle dans la barre de Chrome et épinglez Mimir pour l'avoir à portée de clic."
+  },
+  "welcomeStep2Title": {
+    "message": "Sélectionnez et faites un clic droit"
+  },
+  "welcomeStep2": {
+    "message": "Surlignez du texte sur n'importe quelle page, faites un clic droit et choisissez un outil dans Outils Mimir."
+  },
+  "welcomeStep3Title": {
+    "message": "Lisez-le dans le panneau latéral"
+  },
+  "welcomeStep3": {
+    "message": "Les résultats s'affichent dans le panneau latéral. Lancez un autre outil sur le même texte ou posez une autre question."
+  },
+  "welcomeTryTitle": {
+    "message": "Essayez maintenant"
+  },
+  "welcomeTryHint": {
+    "message": "Sélectionnez le paragraphe ci-dessous (ou utilisez le bouton), faites un clic droit et choisissez Outils Mimir → Résumer."
+  },
+  "welcomeSample": {
+    "message": "La mitochondrie est un organite présent dans la plupart des cellules. Elle produit l'adénosine triphosphate (ATP), la molécule que les cellules utilisent pour stocker et transférer l'énergie, grâce à un processus appelé respiration cellulaire. C'est pourquoi on l'appelle souvent la centrale énergétique de la cellule."
+  },
+  "welcomeSelectSample": {
+    "message": "Sélectionner le paragraphe"
+  },
+  "welcomeOpenPanel": {
+    "message": "Ouvrir le panneau latéral"
+  },
+  "welcomePaletteKey": {
+    "message": "Palette de commandes (dans la fenêtre et le panneau latéral)"
+  },
+  "welcomeChangeShortcuts": {
+    "message": "Modifier les raccourcis clavier"
+  },
+  "welcomeProTitle": {
+    "message": "Gratuit pour commencer, Pro quand il vous en faut plus"
+  },
+  "welcomeProBody": {
+    "message": "Résumer, expliquer, définir et traduire sont gratuits. Pro débloque tous les outils sans limite, dont la revue socratique, les fiches, les sources et les questions sur image."
+  },
+  "tool_chat": {
+    "message": "Discuter avec cette page"
+  },
+  "tool_rewrite": {
+    "message": "Reformuler"
+  },
+  "menuChat": {
+    "message": "Discuter avec cette page"
+  },
+  "menuRewrite": {
+    "message": "Reformuler avec Mimir"
+  },
+  "rewrite_professional": {
+    "message": "Rendre professionnel"
+  },
+  "rewrite_grammar": {
+    "message": "Corriger l'orthographe et la grammaire"
+  },
+  "rewrite_shorter": {
+    "message": "Raccourcir"
+  },
+  "rewrite_friendlier": {
+    "message": "Rendre plus chaleureux"
+  },
+  "rewriteSelectFirst": {
+    "message": "Sélectionnez le texte à reformuler, puis réessayez."
+  },
+  "rewriteWorking": {
+    "message": "Mimir reformule votre texte…"
+  },
+  "rewriteDone": {
+    "message": "Reformulé. Appuyez sur Ctrl+Z pour annuler."
+  },
+  "rewriteMoved": {
+    "message": "La sélection a changé pendant que Mimir travaillait, rien n'a donc été remplacé. Copiez plutôt la reformulation :"
+  },
+  "chatTitle": {
+    "message": "Discussion"
+  },
+  "chatHint": {
+    "message": "Posez n'importe quelle question sur cette page. Mimir répond à partir de son contenu."
+  },
+  "chatLabel": {
+    "message": "Conversation"
+  },
+  "engineSetting": {
+    "message": "Traitement par l'IA"
+  },
+  "engineAuto": {
+    "message": "Automatique (sur cet appareil si possible)"
+  },
+  "engineDeviceOnly": {
+    "message": "Uniquement sur cet appareil"
+  },
+  "engineCloudOnly": {
+    "message": "Toujours le cloud de Mimir"
+  },
+  "engineHelp": {
+    "message": "L'IA sur l'appareil utilise le modèle intégré de Chrome : c'est gratuit et votre texte ne quitte jamais votre ordinateur. Elle gère Résumer, Expliquer, Traduire, Définition et la discussion sur la page ; les autres outils utilisent le cloud de Mimir."
+  },
+  "engineDevice": {
+    "message": "Sur cet appareil"
+  },
+  "engineDeviceShort": {
+    "message": "sur l'appareil"
+  },
+  "engineDeviceTitle": {
+    "message": "Traité par l'IA intégrée de Chrome. Ce texte n'a pas quitté votre ordinateur."
+  },
+  "engineCloud": {
+    "message": "Cloud"
+  },
+  "engineCloudTitle": {
+    "message": "Traité par le serveur de Mimir."
+  },
+  "deviceReady": {
+    "message": "L'IA sur l'appareil est prête : les outils gratuits s'exécutent en privé sur cet ordinateur."
+  },
+  "deviceDownloadable": {
+    "message": "L'IA sur l'appareil est disponible pour cet ordinateur. Téléchargez-la pour utiliser les outils gratuits en privé."
+  },
+  "deviceDownloading": {
+    "message": "Téléchargement de l'IA sur l'appareil…"
+  },
+  "deviceUnsupported": {
+    "message": "L'IA sur l'appareil n'est pas disponible sur cet ordinateur, Mimir utilise donc son cloud."
+  },
+  "deviceNotDownloaded": {
+    "message": "L'IA sur l'appareil n'a pas encore été téléchargée."
+  },
+  "deviceDownload": {
+    "message": "Télécharger l'IA sur l'appareil"
+  },
+  "history": {
+    "message": "Historique"
+  },
+  "historySearch": {
+    "message": "Rechercher dans l'historique"
+  },
+  "historyEmpty": {
+    "message": "Rien d'enregistré pour l'instant. Vos résultats apparaîtront ici."
+  },
+  "historyOff": {
+    "message": "L'enregistrement de l'historique est désactivé dans les paramètres."
+  },
+  "historyClear": {
+    "message": "Effacer l'historique"
+  },
+  "historyClearConfirm": {
+    "message": "Supprimer tous les résultats enregistrés ? Cette action est irréversible."
+  },
+  "historyCleared": {
+    "message": "Historique effacé"
+  },
+  "historyDeleteItem": {
+    "message": "Supprimer $1"
+  },
+  "historyExport": {
+    "message": "Tout exporter"
+  },
+  "historySave": {
+    "message": "Enregistrer l'historique"
+  },
+  "historyHelp": {
+    "message": "Les résultats sont enregistrés uniquement dans ce navigateur, jamais sur le serveur de Mimir."
+  },
+  "exportMarkdown": {
+    "message": "Télécharger en Markdown"
+  },
+  "exportCopyMarkdown": {
+    "message": "Copier en Markdown"
+  },
+  "exportAnki": {
+    "message": "Télécharger pour Anki"
+  },
+  "mdSource": {
+    "message": "Source"
+  },
+  "mdYou": {
+    "message": "Vous"
+  },
+  "youtubeTranscriptOf": {
+    "message": "Transcription : $1"
+  },
+  "tool_custom": {
+    "message": "Ma compétence"
+  },
+  "menuSkills": {
+    "message": "Mes compétences"
+  },
+  "skills": {
+    "message": "Compétences"
+  },
+  "skillsManage": {
+    "message": "Gérer les compétences"
+  },
+  "skillsHelp": {
+    "message": "Les compétences sont vos propres instructions, enregistrées pour être réutilisées. Lancez-les sur n'importe quel texte depuis ici, les boutons sous un résultat, Ctrl+K ou le menu contextuel. Elles sont gratuites sur cet appareil quand l'IA sur l'appareil est prête."
+  },
+  "skillNew": {
+    "message": "Nouvelle compétence"
+  },
+  "skillName": {
+    "message": "Nom"
+  },
+  "skillNamePlaceholder": {
+    "message": "ex. Fiches de révision"
+  },
+  "skillInstructions": {
+    "message": "Instructions"
+  },
+  "skillInstructionsPlaceholder": {
+    "message": "Dites à Mimir quoi faire du texte, ex. « Transforme ceci en fiches de révision avec trois questions d'auto-évaluation. »"
+  },
+  "skillCount": {
+    "message": "$1 / $2 caractères"
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "skillEdit": {
+    "message": "Modifier $1"
+  },
+  "skillDelete": {
+    "message": "Supprimer $1"
+  },
+  "skillDeleteConfirm": {
+    "message": "Supprimer la compétence « $1 » ?"
+  },
+  "skillRunOnText": {
+    "message": "Lancer $1 sur ce texte"
+  },
+  "skillRunOnPage": {
+    "message": "Lancer $1 sur la page actuelle"
+  },
+  "skillExamplesTitle": {
+    "message": "Partir d'un exemple :"
+  },
+  "skillErrorName": {
+    "message": "Donnez un nom à la compétence."
+  },
+  "skillErrorInstructions": {
+    "message": "Indiquez ce que la compétence doit faire."
+  },
+  "skillErrorTooMany": {
+    "message": "Vous avez atteint le maximum de 30 compétences. Supprimez-en une pour en ajouter une autre."
+  },
+  "skillErrorDuplicate": {
+    "message": "Vous avez déjà une compétence portant ce nom."
+  },
+  "skillMissing": {
+    "message": "Cette compétence n'existe plus."
+  },
+  "pdfPermission": {
+    "message": "Ceci est un PDF. Pour le lire, Mimir a besoin de l'autorisation de télécharger les PDF de $1. Le fichier est lu sur votre ordinateur."
+  },
+  "pdfAllow": {
+    "message": "Autoriser et continuer"
+  },
+  "pdfReading": {
+    "message": "Lecture du PDF…"
+  },
+  "pdfDenied": {
+    "message": "L'autorisation n'a pas été accordée, Mimir ne peut donc pas lire ce PDF. Vous pouvez toujours y sélectionner du texte et utiliser le menu contextuel."
+  },
+  "pdfNoText": {
+    "message": "Ce PDF ne contient pas de texte sélectionnable (il s'agit peut-être d'une image numérisée). Essayez Importer une image avec une capture d'écran."
+  },
+  "pdfTooLarge": {
+    "message": "Ce PDF est trop volumineux (plus de 30 Mo)."
+  },
+  "pdfFailed": {
+    "message": "Impossible de lire ce PDF : $1"
+  },
+  "pdfTruncated": {
+    "message": "Seule la première partie de ce long PDF a été lue."
+  },
+  "pdfLocalFile": {
+    "message": "Mimir ne peut pas ouvrir les PDF enregistrés sur votre ordinateur. Sélectionnez le texte nécessaire et utilisez le menu contextuel, ou ouvrez le PDF depuis un site web."
+  },
+  "editorPlan": {
+    "message": "Obtenir un plan et des retours"
+  },
+  "pdfTimeout": {
+    "message": "La lecture de ce PDF a pris trop de temps."
+  },
+  "group_understand": {
+    "message": "Comprendre"
+  },
+  "group_study": {
+    "message": "Réviser"
+  },
+  "group_write": {
+    "message": "Écrire et vérifier"
+  },
+  "tile_summarize": {
+    "message": "Résumer"
+  },
+  "tile_eli5": {
+    "message": "Expliquer"
+  },
+  "tile_translate": {
+    "message": "Traduire"
+  },
+  "tile_definition": {
+    "message": "Définir"
+  },
+  "tile_flashcards": {
+    "message": "Fiches"
+  },
+  "tile_socratic": {
+    "message": "Socratique"
+  },
+  "tile_citation": {
+    "message": "Citations"
+  },
+  "tile_dailyBrief": {
+    "message": "Brief du jour"
+  },
+  "tile_enterPrompt": {
+    "message": "Écrire"
+  },
+  "tile_professional": {
+    "message": "Profes­sionnel"
+  },
+  "tile_uploadImage": {
+    "message": "Image"
+  },
+  "tile_aiDetector": {
+    "message": "Détecteur IA"
+  },
+  "planFree": {
+    "message": "Offre gratuite"
+  },
+  "planPro": {
+    "message": "Pro"
+  },
+  "proBanner": {
+    "message": "Outils Pro : 1 utilisation gratuite par jour chacun"
+  },
+  "searchAsk": {
+    "message": "Posez une question ou trouvez un outil (Ctrl+K)"
+  },
+  "searchPlaceholder": {
+    "message": "Posez une question ou trouvez un outil…"
+  },
+  "paletteAsk": {
+    "message": "Demander à Mimir : $1"
+  },
+  "pageYouTube": {
+    "message": "Vidéo YouTube"
+  },
+  "pagePdf": {
+    "message": "PDF"
+  },
+  "pageRestricted": {
+    "message": "Mimir ne peut pas lire cette page"
+  },
+  "pageRestrictedHint": {
+    "message": "Ouvrez un site, une vidéo ou un PDF pour l'utiliser."
+  },
+  "mainNav": {
+    "message": "Sections de Mimir"
+  },
+  "pickBanner": {
+    "message": "Surlignez du texte pour $1"
+  },
+  "pickHint": {
+    "message": "Lancement dès que vous relâchez · Échap pour annuler"
+  },
+  "pickTitle": {
+    "message": "Surlignez du texte sur la page"
+  },
+  "pickBody": {
+    "message": "Sélectionnez le texte à utiliser avec $1. L'outil se lance dès que vous relâchez la souris."
+  },
+  "pickWholePage": {
+    "message": "Utiliser toute la page"
+  },
+  "pickCancelled": {
+    "message": "Annulé. Choisissez de nouveau un outil pour recommencer."
+  },
+  "msgTooShort": {
+    "message": "$1 nécessite au moins $2 caractères. Sélectionnez un peu plus de texte et réessayez."
+  },
+  "pickTooShort": {
+    "message": "Sélectionnez-en un peu plus : au moins $1 caractères"
+  },
+  "sidePanel": {
+    "message": "Panneau latéral"
+  },
+  "settingsAppearance": {
+    "message": "Apparence"
+  },
+  "settingsAi": {
+    "message": "IA"
+  },
+  "closePanel": {
+    "message": "Fermer le panneau latéral"
+  },
+  "searchPanel": {
+    "message": "Rechercher des outils et des actions"
+  },
+  "noTranscriptTitle": {
+    "message": "Pas de transcription pour cette vidéo"
+  },
+  "noTranscriptBody": {
+    "message": "« $1 » n'a pas de transcription : Mimir ne peut donc pas résumer ce qui y est dit. Vous pouvez utiliser son titre et sa description."
+  },
+  "noTranscriptUseDescription": {
+    "message": "Utiliser le titre et la description"
+  },
+  "youtubeDescriptionOf": {
+    "message": "Description : $1"
+  },
+  "editorAskTitle": {
+    "message": "Demander à Mimir"
+  },
+  "editorPagePlaceholder": {
+    "message": "Commencez à écrire, ou demandez un plan à Mimir ci-dessus…"
+  },
+  "editorUndo": {
+    "message": "Annuler"
+  },
+  "editorRedo": {
+    "message": "Rétablir"
+  },
+  "blockFormat": {
+    "message": "Style de texte"
+  },
+  "blockParagraph": {
+    "message": "Texte normal"
+  },
+  "blockH1": {
+    "message": "Titre 1"
+  },
+  "blockH2": {
+    "message": "Titre 2"
+  },
+  "blockH3": {
+    "message": "Titre 3"
+  },
+  "bulletList": {
+    "message": "Liste à puces"
+  },
+  "numberList": {
+    "message": "Liste numérotée"
+  },
+  "rewriteSelection": {
+    "message": "Reformuler la sélection"
+  },
+  "rewriteSelectionHelp": {
+    "message": "Sélectionnez du texte, choisissez un style, puis reformulez-le avec Mimir"
+  },
+  "wordCount": {
+    "message": "$1 mots"
+  },
+  "charCount": {
+    "message": "$1 caractères"
+  },
+  "readTime": {
+    "message": "$1 min de lecture"
+  },
+  "draftSaving": {
+    "message": "Enregistrement…"
+  },
+  "draftSaved": {
+    "message": "Brouillon enregistré"
+  },
+  "draftRestored": {
+    "message": "Dernier brouillon restauré"
+  },
+  "pickTranscriptBanner": {
+    "message": "Surlignez la transcription pour $1"
+  },
+  "pickTranscriptBody": {
+    "message": "Mimir a ouvert la transcription de la vidéo mais n'a pas pu la lire. Surlignez vous-même le texte de la transcription : $1 se lance dès que vous relâchez."
+  },
+  "noTranscriptHighlight": {
+    "message": "Surligner le texte moi-même"
+  },
+  "settingsProLook": {
+    "message": "Style Pro"
+  },
+  "themePack": {
+    "message": "Pack de thème"
+  },
+  "pack_classic": {
+    "message": "Classique"
+  },
+  "pack_midnight": {
+    "message": "Minuit"
+  },
+  "pack_forest": {
+    "message": "Forêt"
+  },
+  "pack_nord": {
+    "message": "Nord"
+  },
+  "pack_parchment": {
+    "message": "Parchemin"
+  },
+  "customAccent": {
+    "message": "Couleur personnalisée"
+  },
+  "customAccentReset": {
+    "message": "Réinitialiser"
+  },
+  "customAccentHelp": {
+    "message": "La couleur de votre choix. Mimir l'ajuste si besoin pour que le texte reste lisible, et l'icône de la barre l'adopte."
+  },
+  "animationsSetting": {
+    "message": "Animations"
+  },
+  "animationsHelp": {
+    "message": "Les icônes se dessinent au survol, le logo pulse pendant que Mimir écrit et les boutons scintillent doucement. Toujours désactivées si votre système demande moins d'animations."
+  },
+  "proThemesPitch": {
+    "message": "Les packs de thèmes, les couleurs personnalisées et les animations sont inclus dans Mimir Pro."
+  },
+  "themeColorByPack": {
+    "message": "Le pack $1 définit les couleurs. Passez à Classique pour choisir une couleur de thème."
+  },
+  "themeColorByCustom": {
+    "message": "Votre couleur personnalisée est utilisée. Réinitialisez-la pour choisir une couleur de thème."
+  },
+  "pdfNotPdf": {
+    "message": "Ce lien n'a pas renvoyé de PDF. Le site demande peut-être de vous connecter : ouvrez le PDF dans cet onglet, puis réessayez."
+  }
+}

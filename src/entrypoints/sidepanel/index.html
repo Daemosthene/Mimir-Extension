@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mimir</title>
+  <style>
+    @font-face { font-family: "Norse"; src: url("/fonts/norse.bold.otf") format("opentype"); }
+
+    :root {
+      --accent: #5995f6;      /* accent as text on dark (AA) */
+      --accent-fill: #3974d3; /* filled buttons (AA with --on-accent) */
+      --on-accent: #ffffff;
+      --bg: #1a1a1a;
+      --surface: #242424;
+      --surface-2: #2e2e2e;
+      --border: #3a3a3a;
+      --text: #f2f2f2;
+      --muted: #a3a3a3;
+      --danger: #f28b82;
+      --success: #7fd18b;
+      --radius: 8px;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--bg); color: var(--text);
+      font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex; flex-direction: column;
+    }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+    }
+    .brand { font-family: "Norse", sans-serif; font-size: 26px; color: var(--accent); line-height: 1; flex: 1; }
+    .badge {
+      font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 999px; border: 0;
+      background: var(--badge-bg, #f0b44c); color: var(--badge-fg, #1b1405);
+    }
+    .btn {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 10px; cursor: pointer; font-size: 13px;
+    }
+    .btn:hover { border-color: var(--muted); }
+    .btn.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
+    .btn[disabled] { opacity: .5; cursor: default; }
+
+    main { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    .source {
+      font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: baseline; min-width: 0;
+    }
+    .source a { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    details.context { font-size: 12px; color: var(--muted); }
+    details.context summary { cursor: pointer; }
+    details.context p {
+      margin: 6px 0 0; max-height: 140px; overflow-y: auto; white-space: pre-wrap;
+      background: var(--surface); border-radius: 6px; padding: 8px;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 10px; font-size: 12px; cursor: pointer;
+    }
+    .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    .chip .lock { opacity: .7; margin-left: 3px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2 { margin: 0 0 8px; font-size: 15px; }
+    .result { min-height: 48px; word-wrap: break-word; }
+    .result h2, .result h3, .result h4 { margin: 12px 0 4px; font-size: 14px; }
+    .result ul, .result ol { margin: 4px 0; padding-left: 20px; }
+    .result code { background: var(--surface-2); padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+    .result p { margin: 0 0 8px; }
+    .result.streaming::after {
+      content: ""; display: inline-block; width: 7px; height: 14px; margin-left: 2px;
+      background: var(--accent-fill); vertical-align: text-bottom; animation: blink 1s steps(2) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .result-actions { display: flex; gap: 6px; margin-top: 12px; }
+    .error { color: var(--danger); }
+
+    .empty { color: var(--muted); text-align: center; margin: auto 0; padding: 24px 8px; }
+    .empty h1 { color: var(--text); font-size: 16px; margin: 0 0 8px; }
+    kbd {
+      background: var(--surface-2); border: 1px solid var(--border); border-bottom-width: 2px;
+      border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, monospace;
+    }
+    .shortcuts { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; text-align: left; margin: 16px auto 0; max-width: 260px; font-size: 13px; }
+
+    .drop {
+      border: 2px dashed var(--border); border-radius: var(--radius); padding: 28px 12px;
+      text-align: center; color: var(--muted); cursor: pointer;
+    }
+    .drop.over { border-color: var(--accent); color: var(--text); }
+
+    footer { border-top: 1px solid var(--border); padding: 10px 14px; }
+    .ask { display: flex; gap: 6px; }
+    .ask textarea {
+      flex: 1; resize: none; min-height: 38px; max-height: 120px;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px; font: inherit;
+    }
+    [hidden] { display: none !important; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .icon-btn { font-size: 12px; padding: 4px 8px; }
+
+    .privacy-note { margin-top: 20px; font-size: 12px; }
+    .privacy-note a { color: var(--muted); }
+
+    @media (prefers-reduced-motion: reduce) { .result.streaming::after { animation: none; } }
+
+    /* ---- Phase 3: engine badge, export, chat, history, on-device ---- */
+    .result-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .result-head h2 { flex: 1; margin: 0; }
+    .engine {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted);
+      white-space: nowrap;
+    }
+    .engine.device { border-color: color-mix(in srgb, var(--success) 50%, transparent); color: var(--success); }
+    .result-actions { flex-wrap: wrap; }
+    details.export { position: relative; }
+    details.export summary { list-style: none; }
+    details.export summary::-webkit-details-marker { display: none; }
+    .export-menu {
+      position: absolute; bottom: calc(100% + 4px); left: 0; z-index: 5; display: flex; flex-direction: column; gap: 2px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 4px; min-width: 190px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    }
+    .export-menu button { text-align: left; background: none; border: 0; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+    .export-menu button:hover, .export-menu button:focus-visible { background: var(--surface); }
+
+    .thread { display: flex; flex-direction: column; gap: 10px; }
+    .thread:empty { display: none; }
+    .msg { padding: 10px 12px; border-radius: 10px; max-width: 92%; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: var(--surface-2); border: 1px solid var(--border); white-space: pre-wrap; }
+    .msg.assistant { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); }
+    .msg.assistant.streaming::after {
+      content: ""; display: inline-block; width: 7px; height: 14px; margin-left: 2px;
+      background: var(--accent-fill); vertical-align: text-bottom; animation: blink 1s steps(2) infinite;
+    }
+    .msg .meta { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .chat-hint { color: var(--muted); font-size: 13px; margin: 0; }
+
+    .icon-text { display: inline-flex; gap: 4px; align-items: center; }
+    .history-tools { display: flex; gap: 6px; }
+    .history-tools input {
+      flex: 1; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 7px 9px; font: inherit;
+    }
+    .history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .history-item { display: flex; gap: 6px; align-items: stretch; }
+    .history-open {
+      flex: 1; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; cursor: pointer; min-width: 0;
+    }
+    .history-open:hover { border-color: var(--muted); }
+    .history-open strong { display: block; font-size: 13px; }
+    .history-open .sub { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .history-delete { background: none; border: 1px solid transparent; border-radius: 8px; color: var(--muted); cursor: pointer; padding: 0 8px; }
+    .history-delete:hover { border-color: var(--border); color: var(--text); }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .device-status { margin-top: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    progress { width: 160px; accent-color: var(--accent-fill); }
+
+    .section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .section-head h2 { flex: 1; margin: 0; font-size: 15px; }
+    .skill-form { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .skill-form label { font-size: 13px; font-weight: 600; }
+    .skill-form input, .skill-form textarea {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px; font: inherit; resize: vertical;
+    }
+    .skill-form .error:empty { display: none; }
+    .chip.skill { border-style: dashed; }
+    .skill-actions { display: flex; flex-direction: column; gap: 4px; }
+
+    @media (prefers-reduced-motion: reduce) { .msg.assistant.streaming::after { animation: none; } }
+    /* ---- header, search bar, spacing (v4.1 polish) ---- */
+    header.top { gap: 6px; padding: 10px 10px 10px 14px; }
+    .brand-logo { width: 26px; height: 26px; flex-shrink: 0; }
+    header.top .brand { flex: 0 0 auto; font-size: 24px; }
+    .spacer { flex: 1; }
+    .btn.small { padding: 4px 10px; font-size: 12px; }
+    .icon-button {
+      width: 34px; height: 34px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer;
+    }
+    .icon-button:hover { background: var(--surface-2); color: var(--text); }
+    .icon-button[aria-pressed="true"] { background: var(--surface-2); color: var(--accent); }
+    .search-row { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    .search-bar {
+      width: 100%; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 8px 0 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--muted);
+      cursor: pointer; text-align: left;
+    }
+    .search-bar:hover { border-color: var(--muted); color: var(--text); }
+    .search-bar svg { color: var(--accent); flex-shrink: 0; }
+    .search-label { flex: 1; font-size: 13px; }
+    .search-bar kbd { color: var(--text); }
+
+    main { padding: 16px 14px 20px; gap: 16px; }
+    #workspace:not([hidden]) { display: flex; flex-direction: column; gap: 14px; }
+    details.context p { margin-top: 8px; }
+    .chips { gap: 8px; }
+    .chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; }
+    .chip svg { flex-shrink: 0; }
+    .chip .lock { display: inline-flex; opacity: .75; margin-left: 0; }
+    .card { padding: 16px; }
+    .result-actions { margin-top: 16px; gap: 8px; }
+    footer { padding: 12px 14px 14px; }
+    .ask { gap: 8px; align-items: flex-end; }
+    .ask textarea { padding: 9px 10px; border-radius: 8px; }
+
+    /* history and skills lists */
+    #history:not([hidden]), #skills:not([hidden]) { display: flex; flex-direction: column; gap: 14px; }
+    .section-head { margin-bottom: 0; }
+    .history-tools { gap: 8px; }
+    .history-tools input { padding: 8px 10px; border-radius: 8px; }
+    .history-list { gap: 10px; }
+    .history-item { gap: 4px; align-items: center; }
+    .history-open { padding: 11px 12px; border-radius: 10px; display: flex; flex-direction: column; gap: 3px; }
+    .history-open strong { font-size: 13.5px; }
+    .history-open .sub.time { font-size: 11.5px; }
+    .history-delete {
+      width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .skill-actions { gap: 2px; }
+    #history-clear { align-self: flex-start; margin-top: 4px; }
+    #history .muted { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <img id="brand-logo" class="brand-logo" src="/icons/default-48.png" alt="" width="26" height="26">
+    <div class="brand">Mimir</div>
+    <span id="pro-badge" class="badge" hidden>Pro</span>
+    <span class="spacer"></span>
+    <button id="upgrade-btn" class="btn primary small" type="button" data-i18n="goPro" hidden></button>
+    <button id="skills-btn" class="icon-button" type="button" aria-pressed="false" data-i18n-title="skills"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg><span class="visually-hidden" data-i18n="skills"></span></button>
+    <button id="history-btn" class="icon-button" type="button" aria-pressed="false" data-i18n-title="history"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2"></path></svg><span class="visually-hidden" data-i18n="history"></span></button>
+    <button id="close-btn" class="icon-button" type="button" data-i18n-title="closePanel" data-i18n-aria-label="closePanel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button>
+  </header>
+  <div class="search-row">
+    <button id="palette-btn" class="search-bar" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.3-4.3"></path></svg>
+      <span class="search-label" data-i18n="searchPanel"></span>
+      <kbd id="palette-key" aria-hidden="true">Ctrl+K</kbd>
+    </button>
+  </div>
+
+  <main id="main">
+    <section id="empty" class="empty" aria-live="polite">
+      <h1 data-i18n="emptyTitle"></h1>
+      <p data-i18n="emptyBody"></p>
+      <div class="shortcuts" role="list" data-i18n-aria-label="shortcutsLabel">
+        <kbd role="listitem">Ctrl+Shift+1</kbd><span data-i18n="tool_summarize"></span>
+        <kbd role="listitem">Ctrl+Shift+2</kbd><span data-i18n="tool_eli5"></span>
+        <kbd role="listitem">Ctrl+Shift+3</kbd><span data-i18n="tool_citation"></span>
+        <kbd role="listitem">Ctrl+Shift+4</kbd><span data-i18n="tool_translate"></span>
+        <kbd role="listitem">Ctrl+K</kbd><span data-i18n="paletteTitle"></span>
+      </div>
+      <div class="device-status" id="device-status" hidden>
+        <span id="device-status-text"></span>
+        <button id="device-download" class="btn" type="button" data-i18n="deviceDownload" hidden></button>
+        <progress id="device-progress" max="1" value="0" hidden data-i18n-aria-label="deviceDownloading"></progress>
+      </div>
+      <p class="privacy-note"><span data-i18n="privacyNote"></span> <a id="privacy-link" target="_blank" rel="noopener" data-i18n="privacy"></a></p>
+    </section>
+
+    <section id="workspace" hidden>
+      <div id="source" class="source"></div>
+      <details id="context" class="context">
+        <summary data-i18n="textSent"></summary>
+        <p id="context-text"></p>
+      </details>
+      <div id="chips" class="chips" role="toolbar" data-i18n-aria-label="chipsLabel"></div>
+      <article class="card" id="result-card" aria-labelledby="result-title">
+        <div class="result-head">
+          <h2 id="result-title"></h2>
+          <span id="engine-badge" class="engine" hidden></span>
+        </div>
+        <div id="result" class="result" aria-live="polite"></div>
+        <div class="result-actions">
+          <button id="stop-btn" class="btn" type="button" data-i18n="stop" hidden></button>
+          <button id="copy-btn" class="btn" type="button" data-i18n="copy" hidden></button>
+          <button id="retry-btn" class="btn" type="button" data-i18n="regenerate" hidden></button>
+          <button id="editor-btn" class="btn" type="button" data-i18n="openInEditor" hidden></button>
+          <details id="export" class="export" hidden>
+            <summary class="btn" data-i18n="export"></summary>
+            <div class="export-menu">
+              <button id="export-md" type="button" data-i18n="exportMarkdown"></button>
+              <button id="export-copy-md" type="button" data-i18n="exportCopyMarkdown"></button>
+              <button id="export-anki" type="button" data-i18n="exportAnki" hidden></button>
+            </div>
+          </details>
+          <button id="device-retry" class="btn" type="button" data-i18n="deviceDownload" hidden></button>
+        </div>
+      </article>
+      <p id="chat-hint" class="chat-hint" data-i18n="chatHint" hidden></p>
+      <div id="thread" class="thread" aria-live="polite" data-i18n-aria-label="chatLabel"></div>
+    </section>
+
+    <section id="upload" hidden>
+      <article class="card">
+        <h2 data-i18n="tool_uploadImage"></h2>
+        <label id="drop" class="drop" tabindex="0">
+          <span data-i18n="dropImage"></span>
+          <input id="file" type="file" accept="image/*" hidden />
+        </label>
+      </article>
+    </section>
+
+    <section id="pick" hidden aria-live="polite">
+      <article class="card">
+        <h2 id="pick-title" data-i18n="pickTitle"></h2>
+        <p id="pick-msg"></p>
+        <div class="result-actions">
+          <button id="pick-whole" class="btn primary" type="button" data-i18n="pickWholePage"></button>
+          <button id="pick-cancel" class="btn" type="button" data-i18n="cancel"></button>
+        </div>
+      </article>
+    </section>
+
+    <section id="notranscript" hidden aria-live="polite">
+      <article class="card">
+        <h2 data-i18n="noTranscriptTitle"></h2>
+        <p id="notranscript-msg"></p>
+        <div class="result-actions">
+          <button id="notranscript-use" class="btn primary" type="button" data-i18n="noTranscriptUseDescription"></button>
+          <button id="notranscript-pick" class="btn" type="button" data-i18n="noTranscriptHighlight"></button>
+          <button id="notranscript-cancel" class="btn" type="button" data-i18n="cancel"></button>
+        </div>
+      </article>
+    </section>
+
+    <section id="locked" hidden>
+      <article class="card">
+        <h2 id="locked-title"></h2>
+        <p id="locked-msg"></p>
+        <p id="locked-price" class="source"></p>
+        <div class="result-actions">
+          <button id="locked-upgrade" class="btn primary" type="button" data-i18n="goPro"></button>
+          <button id="locked-login" class="btn" type="button" data-i18n="alreadyPaid"></button>
+          <button id="locked-back" class="btn" type="button" data-i18n="back" hidden></button>
+        </div>
+      </article>
+    </section>
+
+    <section id="pdf" hidden>
+      <article class="card">
+        <h2 id="pdf-title"></h2>
+        <p id="pdf-msg"></p>
+        <p id="pdf-status" class="muted" role="status"></p>
+        <div class="result-actions">
+          <button id="pdf-allow" class="btn primary" type="button" data-i18n="pdfAllow" hidden></button>
+        </div>
+      </article>
+    </section>
+
+    <section id="skills" aria-labelledby="skills-title" hidden>
+      <div class="section-head">
+        <h2 id="skills-title" data-i18n="skills"></h2>
+        <button id="skill-new" class="btn" type="button" data-i18n="skillNew"></button>
+      </div>
+      <p class="muted" data-i18n="skillsHelp"></p>
+      <form id="skill-form" class="card skill-form" hidden novalidate>
+        <label for="skill-name" data-i18n="skillName"></label>
+        <input id="skill-name" type="text" maxlength="60" autocomplete="off" data-i18n-placeholder="skillNamePlaceholder">
+        <label for="skill-instructions" data-i18n="skillInstructions"></label>
+        <textarea id="skill-instructions" rows="6" maxlength="2000" aria-describedby="skill-count" data-i18n-placeholder="skillInstructionsPlaceholder"></textarea>
+        <span id="skill-count" class="muted"></span>
+        <p id="skill-error" class="error" role="alert"></p>
+        <div class="result-actions">
+          <button class="btn primary" type="submit" data-i18n="save"></button>
+          <button id="skill-cancel" class="btn" type="button" data-i18n="cancel"></button>
+        </div>
+      </form>
+      <ul id="skills-list" class="history-list"></ul>
+      <div id="skill-examples" hidden>
+        <p class="muted" data-i18n="skillExamplesTitle"></p>
+        <div id="skill-example-buttons" class="chips"></div>
+      </div>
+    </section>
+
+    <section id="history" aria-labelledby="history-title" hidden>
+      <h2 id="history-title" class="visually-hidden" data-i18n="history"></h2>
+      <div class="history-tools">
+        <label for="history-search" class="visually-hidden" data-i18n="historySearch"></label>
+        <input id="history-search" type="search" data-i18n-placeholder="historySearch">
+        <button id="history-export" class="btn" type="button" data-i18n="historyExport"></button>
+      </div>
+      <p id="history-off" class="muted" data-i18n="historyOff" hidden></p>
+      <p id="history-empty" class="muted" data-i18n="historyEmpty" hidden></p>
+      <ul id="history-list" class="history-list"></ul>
+      <button id="history-clear" class="btn" type="button" data-i18n="historyClear"></button>
+    </section>
+  </main>
+
+  <footer id="ask-bar" hidden>
+    <form id="ask-form" class="ask">
+      <label for="ask-input" class="visually-hidden" data-i18n="askLabel"></label>
+      <textarea id="ask-input" rows="1" data-i18n-placeholder="askPlaceholder"></textarea>
+      <button class="btn primary" type="submit" data-i18n="ask"></button>
+    </form>
+  </footer>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Mimir logo concept A: the Well">
+  <!-- Mimir's well of wisdom: a drop of knowledge falling into the well. -->
+  <rect width="128" height="128" rx="28" fill="#3974d3"/>
+  <path d="M64 20 C57.5 31 50 39.5 50 50.5 A14 14 0 0 0 78 50.5 C78 39.5 70.5 31 64 20 Z" fill="#ffffff"/>
+  <ellipse cx="64" cy="90" rx="38" ry="12" fill="none" stroke="#ffffff" stroke-width="7"/>
+  <ellipse cx="64" cy="90" rx="18" ry="5" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="5"/>
+</svg>

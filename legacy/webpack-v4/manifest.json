@@ -1,0 +1,73 @@
+{
+  "manifest_version": 3,
+  "name": "Mimir",
+  "version": "4.1.0",
+  "description": "An AI assistant for summarizing, explaining, and refining text.",
+  "permissions": [
+    "contextMenus",
+    "scripting",
+    "activeTab",
+    "storage",
+    "alarms",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "https://mimir-server-daemosthene-mimir-extension.vercel.app/*",
+    "https://extensionpay.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "extensionLogo.png"
+  },
+  "icons": {
+    "16": "extensionLogo.png",
+    "48": "extensionLogo.png",
+    "128": "extensionLogo.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://extensionpay.com/*"
+      ],
+      "js": [
+        "ExtPay.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "commands": {
+    "summarize": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+1"
+      },
+      "description": "Run Summarize"
+    },
+    "explain": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+2"
+      },
+      "description": "Run Explain Like I'm 5"
+    },
+    "cite": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+3"
+      },
+      "description": "Run Citation Finder"
+    },
+    "translate": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+4"
+      },
+      "description": "Run Translate Text"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' https://mimir-server-daemosthene-mimir-extension.vercel.app https://extensionpay.com; media-src 'self' blob:"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}
