@@ -239,9 +239,6 @@
   "editText": {
     "message": "Text bearbeiten"
   },
-  "bubbleMode": {
-    "message": "Blasenmodus"
-  },
   "themeColor": {
     "message": "Designfarbe"
   },
@@ -337,12 +334,6 @@
   },
   "nothingInImage": {
     "message": "In diesem Bild konnte nichts gelesen werden."
-  },
-  "bubbleTools": {
-    "message": "Mimir-Werkzeuge"
-  },
-  "bubbleHint": {
-    "message": "Markiere Text auf der Seite und wähle dann ein Werkzeug."
   },
   "editorTitle": {
     "message": "Mimir-Editor"
@@ -721,5 +712,248 @@
   },
   "pdfTimeout": {
     "message": "Das Lesen dieses PDFs hat zu lange gedauert."
+  },
+  "group_understand": {
+    "message": "Verstehen"
+  },
+  "group_study": {
+    "message": "Lernen"
+  },
+  "group_write": {
+    "message": "Schreiben und prüfen"
+  },
+  "tile_summarize": {
+    "message": "Zusammen­fassen"
+  },
+  "tile_eli5": {
+    "message": "Erklären"
+  },
+  "tile_translate": {
+    "message": "Über­setzen"
+  },
+  "tile_definition": {
+    "message": "Defi­nieren"
+  },
+  "tile_flashcards": {
+    "message": "Lern­karten"
+  },
+  "tile_socratic": {
+    "message": "Sokra­tisch"
+  },
+  "tile_citation": {
+    "message": "Quellen"
+  },
+  "tile_dailyBrief": {
+    "message": "Tages­überblick"
+  },
+  "tile_enterPrompt": {
+    "message": "Schreiben"
+  },
+  "tile_professional": {
+    "message": "Profes­sionell"
+  },
+  "tile_uploadImage": {
+    "message": "Bild"
+  },
+  "tile_aiDetector": {
+    "message": "KI-Check"
+  },
+  "planFree": {
+    "message": "Kostenloser Plan"
+  },
+  "planPro": {
+    "message": "Pro"
+  },
+  "proBanner": {
+    "message": "Pro-Tools: je 1 kostenlose Nutzung pro Tag"
+  },
+  "searchAsk": {
+    "message": "Fragen oder Tool suchen (Strg+K)"
+  },
+  "searchPlaceholder": {
+    "message": "Frage stellen oder Tool suchen…"
+  },
+  "paletteAsk": {
+    "message": "Mimir fragen: $1"
+  },
+  "pageYouTube": {
+    "message": "YouTube-Video"
+  },
+  "pagePdf": {
+    "message": "PDF"
+  },
+  "pageRestricted": {
+    "message": "Mimir kann diese Seite nicht lesen"
+  },
+  "pageRestrictedHint": {
+    "message": "Öffne eine Website, ein Video oder ein PDF."
+  },
+  "mainNav": {
+    "message": "Mimir-Bereiche"
+  },
+  "pickBanner": {
+    "message": "Markiere Text für $1"
+  },
+  "pickHint": {
+    "message": "Startet beim Loslassen · Esc zum Abbrechen"
+  },
+  "pickTitle": {
+    "message": "Markiere Text auf der Seite"
+  },
+  "pickBody": {
+    "message": "Markiere den Text, den du mit $1 verwenden willst. Es startet, sobald du die Maus loslässt."
+  },
+  "pickWholePage": {
+    "message": "Ganze Seite verwenden"
+  },
+  "pickCancelled": {
+    "message": "Abgebrochen. Wähle erneut ein Werkzeug, um neu zu beginnen."
+  },
+  "msgTooShort": {
+    "message": "$1 braucht mindestens $2 Zeichen. Markiere etwas mehr Text und versuche es erneut."
+  },
+  "pickTooShort": {
+    "message": "Etwas mehr markieren: mindestens $1 Zeichen"
+  },
+  "sidePanel": {
+    "message": "Seitenleiste"
+  },
+  "settingsAppearance": {
+    "message": "Darstellung"
+  },
+  "settingsAi": {
+    "message": "KI"
+  },
+  "closePanel": {
+    "message": "Seitenleiste schließen"
+  },
+  "searchPanel": {
+    "message": "Werkzeuge und Aktionen suchen"
+  },
+  "noTranscriptTitle": {
+    "message": "Kein Transkript für dieses Video"
+  },
+  "noTranscriptBody": {
+    "message": "„$1“ hat kein Transkript, daher kann Mimir das Gesagte nicht zusammenfassen. Du kannst stattdessen Titel und Beschreibung verwenden."
+  },
+  "noTranscriptUseDescription": {
+    "message": "Titel und Beschreibung verwenden"
+  },
+  "youtubeDescriptionOf": {
+    "message": "Beschreibung: $1"
+  },
+  "editorAskTitle": {
+    "message": "Mimir fragen"
+  },
+  "editorPagePlaceholder": {
+    "message": "Beginne zu schreiben oder bitte Mimir oben um eine Gliederung…"
+  },
+  "editorUndo": {
+    "message": "Rückgängig"
+  },
+  "editorRedo": {
+    "message": "Wiederholen"
+  },
+  "blockFormat": {
+    "message": "Textstil"
+  },
+  "blockParagraph": {
+    "message": "Normaler Text"
+  },
+  "blockH1": {
+    "message": "Überschrift 1"
+  },
+  "blockH2": {
+    "message": "Überschrift 2"
+  },
+  "blockH3": {
+    "message": "Überschrift 3"
+  },
+  "bulletList": {
+    "message": "Aufzählung"
+  },
+  "numberList": {
+    "message": "Nummerierte Liste"
+  },
+  "rewriteSelection": {
+    "message": "Auswahl umschreiben"
+  },
+  "rewriteSelectionHelp": {
+    "message": "Markiere Text im Editor, wähle einen Stil und lass ihn von Mimir umschreiben"
+  },
+  "wordCount": {
+    "message": "$1 Wörter"
+  },
+  "charCount": {
+    "message": "$1 Zeichen"
+  },
+  "readTime": {
+    "message": "$1 Min. Lesezeit"
+  },
+  "draftSaving": {
+    "message": "Wird gespeichert…"
+  },
+  "draftSaved": {
+    "message": "Entwurf gespeichert"
+  },
+  "draftRestored": {
+    "message": "Letzter Entwurf wiederhergestellt"
+  },
+  "pickTranscriptBanner": {
+    "message": "Markiere das Transkript für $1"
+  },
+  "pickTranscriptBody": {
+    "message": "Mimir hat das Transkript des Videos geöffnet, konnte es aber nicht lesen. Markiere den Transkripttext selbst; $1 startet, sobald du loslässt."
+  },
+  "noTranscriptHighlight": {
+    "message": "Text selbst markieren"
+  },
+  "settingsProLook": {
+    "message": "Pro-Design"
+  },
+  "themePack": {
+    "message": "Themenpaket"
+  },
+  "pack_classic": {
+    "message": "Klassisch"
+  },
+  "pack_midnight": {
+    "message": "Mitternacht"
+  },
+  "pack_forest": {
+    "message": "Wald"
+  },
+  "pack_nord": {
+    "message": "Nord"
+  },
+  "pack_parchment": {
+    "message": "Pergament"
+  },
+  "customAccent": {
+    "message": "Eigene Farbe"
+  },
+  "customAccentReset": {
+    "message": "Zurücksetzen"
+  },
+  "customAccentHelp": {
+    "message": "Jede beliebige Farbe. Mimir passt sie bei Bedarf an, damit Text gut lesbar bleibt, und das Symbol in der Leiste übernimmt sie."
+  },
+  "animationsSetting": {
+    "message": "Animationen"
+  },
+  "animationsHelp": {
+    "message": "Symbole zeichnen sich beim Darüberfahren, das Logo pulsiert, während Mimir schreibt, und Schaltflächen schimmern sanft. Immer aus, wenn dein System weniger Bewegung wünscht."
+  },
+  "proThemesPitch": {
+    "message": "Themenpakete, eigene Farben und Animationen gehören zu Mimir Pro."
+  },
+  "themeColorByPack": {
+    "message": "Das Paket „$1“ legt die Farben fest. Wechsle zu „Klassisch“, um eine Designfarbe zu wählen."
+  },
+  "themeColorByCustom": {
+    "message": "Deine eigene Farbe ist aktiv. Setze sie zurück, um eine Designfarbe zu wählen."
+  },
+  "pdfNotPdf": {
+    "message": "Dieser Link hat kein PDF geliefert. Vielleicht musst du dich zuerst anmelden: Öffne das PDF in diesem Tab und versuche es erneut."
   }
 }

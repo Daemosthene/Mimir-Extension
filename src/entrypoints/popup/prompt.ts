@@ -9,10 +9,9 @@ import type { ActiveTab } from "./main";
 import { showResult } from "./result-dialog";
 
 function setPromptMode(on: boolean): void {
-  byId("promptSection").style.display = on ? "block" : "none";
-  byId("buttons").style.display = on ? "none" : "block";
-  byId("topButtonsContainer").style.display = on ? "none" : "flex";
-  byId("blinkSearchContainer").style.display = on ? "none" : "block";
+  byId("promptSection").hidden = !on;
+  byId("toolsBody").hidden = on;
+  if (!on) byId("enterPromptBtn").focus();
 }
 
 export function initPrompt(getTab: () => ActiveTab | null): void {

@@ -14,7 +14,7 @@ import {
 } from "@/lib/history";
 import { localizeDom, t } from "@/lib/i18n";
 import { JOB_FRESH_MS, JOB_KEY, type Job, type JobSkill, type PageSource } from "@/lib/jobs";
-import { extractPdfText, originPattern, PDF_MAX_BYTES, pdfFileName } from "@/lib/pdf";
+import { base64ToBytes, extractPdfText, originPattern, PDF_FETCH_TIMEOUT_MS, pdfFileName } from "@/lib/pdf";
 import { listSkills, SKILL_ACTION, SKILLS_KEY, type Skill } from "@/lib/skills";
 // pdf.js "legacy" build: the modern one needs very recent Chrome features and hung in Chrome 139.
 import pdfWorkerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
@@ -22,8 +22,10 @@ import { renderMarkdown } from "@/lib/markdown";
 import { send } from "@/lib/messages";
 import { installPaletteShortcut, openPalette, type PaletteItem } from "@/lib/palette";
 import { formatPlans } from "@/lib/plans";
-import { applyPalette } from "@/lib/theme";
-import { CHIP_TOOLS, isGated, lockedMessage, POPUP_TOOLS, TOOL_ICONS, TOOL_IDS, toolLabel } from "@/lib/tools";
+import { icon } from "@/lib/icons";
+import { logoSrc, watchAppearance } from "@/lib/appearance";
+import "@/lib/motion.css";
+import { CHIP_TOOLS, isGated, lockedMessage, POPUP_TOOLS, toolIcon, toolLabel } from "@/lib/tools";
 import { takeFreeUse } from "@/lib/usage";
 import { entryTitle, renderHistoryList } from "./history-view";
 import { renderSkills, wireSkillsView } from "./skills-view";
@@ -36,7 +38,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   return el as T;
 };
 
-type Section = "empty" | "workspace" | "upload" | "locked" | "history" | "skills" | "pdf";
+type Section = "empty" | "workspace" | "upload" | "locked" | "history" | "skills" | "pdf" | "pick" | "notranscript";
 
 const state = {
   job: null as Job | null,
@@ -58,7 +60,9 @@ const state = {
   /** The skill shown in the result card (action "Custom"). */
   skill: null as JobSkill | null,
   skills: [] as Skill[],
-  pdfJob: null as Extract<Job, { kind: "pdf" }> | null
+  pdfJob: null as Extract<Job, { kind: "pdf" }> | null,
+  /** The tool waiting on "no transcript: use the description instead?" */
+  noTranscript: null as { action: string; skillId?: string } | null
 };
 
 const resultTitle = () => (state.skill ? state.skill.name : state.action ? toolLabel(state.action) : t("chatTitle"));
@@ -67,7 +71,7 @@ const resultTitle = () => (state.skill ? state.skill.name : state.action ? toolL
 
 function show(section: Section): void {
   state.section = section;
-  for (const id of ["empty", "workspace", "upload", "locked", "history", "skills", "pdf"] as const) $(id).hidden = id !== section;
+  for (const id of ["empty", "workspace", "upload", "locked", "history", "skills", "pdf", "pick", "notranscript"] as const) $(id).hidden = id !== section;
   $("ask-bar").hidden = section !== "workspace" || !state.text;
   $("history-btn").setAttribute("aria-pressed", String(section === "history"));
   $("skills-btn").setAttribute("aria-pressed", String(section === "skills"));
@@ -92,6 +96,7 @@ function setEngineBadge(engine: Engine | null): void {
 }
 
 function setBusy(busy: boolean, { canRetry = true } = {}): void {
+  document.documentElement.classList.toggle("busy", busy); // drives the Pro "streaming" animations
   const hasResult = !busy && Boolean(state.resultText);
   $("stop-btn").hidden = !busy;
   $("copy-btn").hidden = !hasResult;
@@ -137,7 +142,8 @@ function renderChips(): void {
       const lock = document.createElement("span");
       lock.className = "lock";
       lock.setAttribute("aria-label", t("proOnly"));
-      lock.textContent = "🔒";
+      lock.setAttribute("role", "img");
+      lock.append(icon("lock", 12, 2));
       b.append(lock);
     }
     b.addEventListener("click", () => void runGated(tool, state.text));
@@ -147,7 +153,7 @@ function renderChips(): void {
     b.type = "button";
     b.className = "chip skill";
     b.dataset.skill = skill.id;
-    b.textContent = `✨ ${skill.name}`;
+    b.append(icon("custom", 12, 2), skill.name);
     b.setAttribute("aria-pressed", String(state.skill?.id === skill.id));
     b.addEventListener("click", () => void runTool(SKILL_ACTION, state.text, skill));
     return b;
@@ -487,6 +493,18 @@ function handleJob(job: Job | undefined): void {
       show("history");
       void renderHistory();
       break;
+    case "skills":
+      if (state.section !== "skills") toggleSkills();
+      break;
+    case "noTranscript":
+      state.noTranscript = { action: job.action, skillId: job.skillId };
+      $("notranscript-msg").textContent = t("noTranscriptBody", job.title);
+      show("notranscript");
+      break;
+    case "pick":
+      $("pick-msg").textContent = t(job.reason === "transcript" ? "pickTranscriptBody" : "pickBody", job.skillName ?? toolLabel(job.action));
+      show("pick");
+      break;
     case "upload":
       show("upload");
       break;
@@ -564,12 +582,24 @@ async function readPdf(job: Extract<Job, { kind: "pdf" }>): Promise<void> {
   $("pdf-allow").hidden = true;
   $("pdf-status").textContent = t("pdfReading");
   try {
-    // no-store: don't keep users' PDFs in the browser cache.
-    const res = await fetch(job.url, { credentials: "include", cache: "no-store" });
-    if (!res.ok) throw new Error(t("msgRequestFailed", res.status));
-    if (Number(res.headers.get("content-length") ?? 0) > PDF_MAX_BYTES) throw new Error(t("pdfTooLarge"));
-    const bytes = await res.arrayBuffer();
-    if (bytes.byteLength > PDF_MAX_BYTES) throw new Error(t("pdfTooLarge"));
+    // Downloaded by the background service worker (see fetchPdf there), then read here.
+    // The background gives up after PDF_FETCH_TIMEOUT_MS; this covers a reply that never comes.
+    const download = await withPdfTimeout(send({ type: "fetchPdf", url: job.url }), PDF_FETCH_TIMEOUT_MS + 5_000);
+    if (!download.ok) {
+      if (download.error === "permission") {
+        // Permission was removed meanwhile: ask again.
+        $("pdf-status").textContent = "";
+        $("pdf-allow").hidden = false;
+        return;
+      }
+      throw new Error(
+        download.error === "tooLarge" ? t("pdfTooLarge")
+          : download.error === "notPdf" ? t("pdfNotPdf")
+            : download.error === "timeout" ? t("pdfTimeout")
+              : t("msgRequestFailed", download.status ?? 0)
+      );
+    }
+    const bytes = base64ToBytes(download.base64);
     const { text, truncated } = await withPdfTimeout(extractPdfText(bytes, {
       load: () => import("pdfjs-dist/legacy/build/pdf.mjs") as never, // lazy: only loads when a PDF is opened
       workerSrc: pdfWorkerUrl
@@ -638,9 +668,11 @@ async function refreshPro(): Promise<void> {
   if (state.showChips) renderChips();
 }
 
-async function applyTheme(): Promise<void> {
-  const { theme } = await browser.storage.local.get("theme");
-  applyPalette(document.documentElement, theme);
+/** Theme colour, Pro packs, custom colour and animations; follows later changes too. */
+function startAppearance(): void {
+  watchAppearance(document.documentElement, (a) => {
+    ($("brand-logo") as HTMLImageElement).src = logoSrc(a);
+  });
 }
 
 function wire(): void {
@@ -684,6 +716,29 @@ function wire(): void {
 
   $("history-btn").addEventListener("click", toggleHistory);
   $("skills-btn").addEventListener("click", toggleSkills);
+  $("notranscript-use").addEventListener("click", async () => {
+    const pending = state.noTranscript;
+    state.noTranscript = null;
+    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+    if (!pending || tab?.id === undefined) return show("empty");
+    await send({ type: "runTool", tabId: tab.id, action: pending.action, skillId: pending.skillId, youtubeDescription: true });
+  });
+  $("notranscript-pick").addEventListener("click", async () => {
+    const pending = state.noTranscript;
+    state.noTranscript = null;
+    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+    if (!pending || tab?.id === undefined) return show("empty");
+    await send({ type: "pickHere", tabId: tab.id, action: pending.action, skillId: pending.skillId });
+  });
+  $("notranscript-cancel").addEventListener("click", () => {
+    state.noTranscript = null;
+    show("empty");
+  });
+  $("pick-whole").addEventListener("click", () => void send({ type: "pickWholePage" }));
+  $("pick-cancel").addEventListener("click", () => {
+    void send({ type: "cancelPick", from: "panel" });
+    show("empty");
+  });
   wireSkillsView(skillsOptions);
   // Must call permissions.request() straight from the click (it needs the gesture).
   $("pdf-allow").addEventListener("click", () => {
@@ -740,7 +795,6 @@ function wire(): void {
   browser.storage.onChanged.addListener((changes, area) => {
     if (area === "session" && changes[JOB_KEY]) handleJob(changes[JOB_KEY].newValue as Job | undefined);
     if (area === "local" && changes.isProUser) void refreshPro();
-    if (area === "local" && changes.theme) void applyTheme();
     if (area === "local" && changes.engine) void refreshDeviceStatus();
     if (area === "local" && (changes[HISTORY_KEY] || changes.historyEnabled) && state.section === "history") void renderHistory();
     if (area === "local" && changes[SKILLS_KEY]) void refreshSkills();
@@ -760,26 +814,26 @@ function paletteItems(): PaletteItem[] {
     id: tool.name,
     label: toolLabel(tool.name),
     hint: onText ? t("paletteHintThisText") : t("paletteHintThisPage"),
-    icon: TOOL_ICONS[TOOL_IDS[tool.name] ?? ""],
+    icon: toolIcon(tool.name),
     run: () => void (tool.name === "Upload Image" ? show("upload") : runFromPalette(tool.name))
   }));
-  items.push({ id: "chat", label: t("menuChat"), icon: TOOL_ICONS.chat, hint: t("paletteHintThisPage"), run: () => void runFromPalette("Chat") });
-  if (state.text) items.push({ id: "ask", label: t("askLabel"), icon: "💬", run: () => $("ask-input").focus() });
-  items.push({ id: "history", label: t("history"), icon: "🕘", run: toggleHistory });
+  items.push({ id: "chat", label: t("menuChat"), icon: "chat", hint: t("paletteHintThisPage"), run: () => void runFromPalette("Chat") });
+  if (state.text) items.push({ id: "ask", label: t("askLabel"), icon: "chat", run: () => $("ask-input").focus() });
+  items.push({ id: "history", label: t("history"), icon: "history", run: toggleHistory });
   for (const skill of state.skills) {
-    items.push({ id: `skill:${skill.id}`, label: skill.name, icon: "✨", hint: onText ? t("paletteHintThisText") : t("paletteHintThisPage"), run: () => void runSkill(skill) });
+    items.push({ id: `skill:${skill.id}`, label: skill.name, icon: "custom", hint: onText ? t("paletteHintThisText") : t("paletteHintThisPage"), run: () => void runSkill(skill) });
   }
-  items.push({ id: "skills", label: t("skillsManage"), icon: "✨", run: toggleSkills });
+  items.push({ id: "skills", label: t("skillsManage"), icon: "skills", run: toggleSkills });
   if (state.resultText) {
-    items.push({ id: "copy", label: t("copy"), icon: "📋", run: () => $("copy-btn").click() });
-    items.push({ id: "export-md", label: t("exportMarkdown"), icon: "⬇️", run: exportMarkdown });
-    items.push({ id: "editor", label: t("openInEditor"), icon: "✏️", run: () => $("editor-btn").click() });
+    items.push({ id: "copy", label: t("copy"), icon: "copy", run: () => $("copy-btn").click() });
+    items.push({ id: "export-md", label: t("exportMarkdown"), icon: "download", run: exportMarkdown });
+    items.push({ id: "editor", label: t("openInEditor"), icon: "editor", run: () => $("editor-btn").click() });
   }
   if (state.isPro) {
-    items.push({ id: "manage", label: t("manageSubscription"), icon: "⭐", run: () => void extpay.openPaymentPage() });
+    items.push({ id: "manage", label: t("manageSubscription"), icon: "pro", run: () => void extpay.openPaymentPage() });
   } else {
-    items.push({ id: "pro", label: t("goPro"), icon: "⭐", run: () => void extpay.openPaymentPage() });
-    items.push({ id: "login", label: t("alreadyPaid"), icon: "🔑", run: () => void extpay.openLoginPage() });
+    items.push({ id: "pro", label: t("goPro"), icon: "pro", run: () => void extpay.openPaymentPage() });
+    items.push({ id: "login", label: t("alreadyPaid"), icon: "key", run: () => void extpay.openLoginPage() });
   }
   return items;
 }
@@ -791,9 +845,11 @@ async function init(): Promise<void> {
   const paletteBtn = $("palette-btn");
   const shortcut = /Mac/i.test(navigator.platform) ? "⌘K" : "Ctrl+K";
   $("palette-key").textContent = shortcut; // decorative; the button's name is the hidden label
-  paletteBtn.title = `${t("paletteTitle")} (${shortcut})`;
+  paletteBtn.setAttribute("aria-keyshortcuts", /Mac/i.test(navigator.platform) ? "Meta+K" : "Control+K");
+  $("close-btn").addEventListener("click", () => window.close());
   paletteBtn.addEventListener("click", () => openPalette(paletteItems()));
-  await Promise.all([applyTheme(), refreshPro(), refreshDeviceStatus(), refreshSkills()]);
+  startAppearance();
+  await Promise.all([refreshPro(), refreshDeviceStatus(), refreshSkills()]);
   const stored = (await browser.storage.session.get(JOB_KEY))[JOB_KEY] as Job | undefined;
   // Only pick up a job that's fresh (the panel was just opened for it).
   if (stored && Date.now() - stored.createdAt < JOB_FRESH_MS) handleJob(stored);

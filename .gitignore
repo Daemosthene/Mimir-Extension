@@ -18,3 +18,4 @@ coverage/
 # OS / editor
 .DS_Store
 Thumbs.db
+dist-old-4.0.2/

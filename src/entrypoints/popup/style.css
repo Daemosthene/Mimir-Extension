@@ -1,992 +1,322 @@
-/* Popup styles (moved verbatim from the old inline <style> block). */
-body, .action-button, .mimir-header {
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
+/* Popup: 360x600, dark. Layout follows the "Ask first" design (mockup A). */
 
 :root {
-  --accent-color: #3974d3; /* filled buttons; AA with white text */
-  --accent-text: #5995f6;  /* accent used as text on dark backgrounds */
+  /* Theme colour variants, set by theme.ts from paletteFor(): */
+  --accent-color: #3974d3; /* filled buttons (kept for older code and tests) */
+  --accent-fill: #3974d3;  /* filled buttons; AA with --on-accent */
+  --on-accent: #ffffff;
+  --accent-text: #5995f6;  /* icons and accent text on the dark surfaces */
+
+  --bg: #1b1c1f;
+  --surface: #24262a;
+  --surface-hover: #2c2f34;
+  --surface-strong: #23262d;
+  --border: #34373c;
+  --divider: #2e3034;
+  --text: #e8eaed;
+  --text-2: #c4c8cf;
+  --text-3: #9aa0a6;
+  --icon: #b4b8bf;
+  --pro: #f0b44c;
+  --on-pro: #1b1405;
+  --focus: var(--accent-text);
+  --radius: 12px;
+  --font: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 }
-    
-body {
-  font-family: 'norse.bold', sans-serif;
-  font-size: 20px;
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
   width: 360px;
-  margin: 0;
-  padding: 0;
-  background: #1F1F1F;
-  color: var(--accent-color);
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14px/1.4 var(--font);
 }
 
-.view {
-  display: none;
-  padding: 10px;
-  transition: transform 0.3s ease-in-out;
-}
-
-.view.active {
-  display: block;
-}
-
-.slide-in-right {
-  animation: slideInRight 0.3s forwards;
-}
-
-.slide-in-left {
-  animation: slideInLeft 0.3s forwards;
-}
-
-@keyframes slideInRight {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
-}
-
-@keyframes slideInLeft {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
-}
-
-@font-face {
-  font-family: 'norse.bold';
-  src: url('/fonts/norse.bold.otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-}
-@font-face {
-  font-family: 'RobotoCondensedMediumItalic';
-  src: url('/fonts/RobotoCondensed-MediumItalic.ttf') format('truetype');
-  font-weight: normal;
-  font-style: italic;
-}
-#header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-#top-controls {
-  display: flex;
-  align-items: center;
-}
-
-#openSettings {
-  font-size: 13px;
-  background: none;
-  border: none;
-  color: var(--accent-text);
-  cursor: pointer;
-  margin-top: -26px;
-}
-
-h2 {
-  margin-top: 0;
-}
-
-.tool {
-  margin: 10px 0;
-}
-
-.tool-header {
-  display: flex;
-  align-items: center;
-  position: relative; /* Add this for absolute positioning context */
-}
-
-.action-button {
-  flex-grow: 1;
-  background-color: var(--accent-color);
-  color: #ffffff;
-  border: none;
-  padding: 6px 10px;
-  cursor: pointer;
-  font-size: 14px;
-  border-radius: 4px;
-}
-
-.description {
-  display: none;
-  padding: 6px;
-  font-size: 13px;
-  color: #ffffff;
-  font-family: sans-serif;
-}
-
-.description.open {
-  display: block;
-}
-
-#result {
-  margin-top: 10px;
-  font-size: 18px;
-  white-space: pre-wrap;
-  font-family: sans-serif;
-  color: #ffffff;
-}
-
-/* Replace spinner with loading wave animation - From Uiverse.io by mrpumps31232 */
-.loading-wave {
-  width: 50px; /* Reduced from 100px to make it smaller */
-  height: 25px; /* Reduced from 40px to make it smaller */
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  margin-left: auto;
-}
-
-.loading-bar {
-  width: 4px; /* Smaller bars for UI */
-  height: 3px; /* Starting height */
-  margin: 0 1px; /* Reduced margins between bars */
-  background-color: var(--accent-color); /* Use theme color */
-  border-radius: 2px;
-  animation: loading-wave-animation 1s ease-in-out infinite;
-  display: block !important; /* Force display */
-}
-
-.loading-bar:nth-child(2) {
-  animation-delay: 0.1s;
-}
-
-.loading-bar:nth-child(3) {
-  animation-delay: 0.2s;
-}
-
-.loading-bar:nth-child(4) {
-  animation-delay: 0.3s;
-}
-
-@keyframes loading-wave-animation {
-  0% {
-    height: 3px;
-  }
-
-  50% {
-    height: 15px; /* Reduced peak height */
-  }
-
-  100% {
-    height: 3px;
-  }
-}
-
-/* Adjust positioning for tool spinners */
-.tool .mimir-spinner {
-  position: absolute; /* Position absolutely */
-  left: 5px; /* Move to a more visible position */
-  top: 50%; /* Center vertically */
-  transform: translateY(-50%);
-  margin: 0;
-  z-index: 10; /* Ensure it appears above other elements */
-  display: none; /* Hide by default */
-}
-
-.tool .mimir-spinner .loading-wave {
-  margin: 0; /* Remove any margins */
-  width: 40px; /* Make it smaller */
-  height: 16px; /* Make it smaller */
-  display: flex; /* Ensure flexbox works */
-  justify-content: center;
-  align-items: flex-end;
-}
-
-/* Add padding to the left of the tool header to make space for spinner */
-.tool-header {
-  position: relative;
-  padding-left: 0; /* Default padding */
-  transition: padding-left 0.2s ease; /* Smooth transition */
-  display: flex;
-  align-items: center;
-}
-
-.tool-header.loading {
-  padding-left: 50px; /* Add padding when loading to make space */
-}
-
-/* Adjust the toggle button transition */
-.toggle-description {
-  transition: width 0.2s ease, padding 0.2s ease;
-}
-
-/* Make buttons smaller when loading */
-.tool-header.loading .toggle-description {
-  padding: 6px 6px; /* Reduce padding */
-}
-
-/* Make action button adjust as well */
-.tool-header.loading .action-button {
-  padding-left: 6px;
-  padding-right: 6px;
-}
-
-.setting-description {
-  font-size: 13px;
-  margin-top: 4px;
-  display: none;
-  color: #444;
-}
-
-.setting-description.open {
-  display: block;
-}
-
-.toggle-arrow {
-  cursor: pointer;
-  color: var(--accent-color);
-  font-size: 14px;
-  margin-left: 8px;
-}
-
-.mimir-sidebar-title {
-  font-family: 'norse.bold.otf', sans-serif;
-  font-size: 24px;
-  font-weight: normal;
-  margin: 0;
-  padding: 0;
-  color: var(--accent-color);
-}
-.divider {
-  font-size: 16px;
-  color: #555;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  margin-top: -26px;
-}    
-
-/* Add new styling for the top buttons container */
-#topButtonsContainer {
-  display: flex;
-  margin-top: 10px;
-  margin-bottom: 10px;
-  gap: 8px;
-}
-
-/* Adjust button styling */
-#enterPromptBtn, #editResponseBtn {
-  flex: 1;
-  background-color: var(--accent-color);
-  color: white;
-  font-weight: bold;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-#editResponseBtn {
-  background-color: #555;
-}
-
-/* Custom Blink search bar styling - From Uiverse.io by boryanakrasteva, adapted for Mimir */
-.input-container {
-  width: 100%;
-  position: relative;
-  margin-bottom: 10px;
-  padding-right: 5px; /* Add padding to prevent right-side clipping */
-  box-sizing: border-box;
-}
-
-.icon {
-  position: absolute;
-  right: 10px;
-  top: calc(50%);
-  transform: translateY(-50%);
-  cursor: pointer;
-}
-
-.icon svg {
-  fill: var(--accent-color);
-  stroke: var(--accent-color);
-}
-
-.input {
-  width: 100%;
-  height: 26px; /* Reduced height from 30px to 26px */
-  padding: 4px 30px 4px 10px; /* Default padding */
-  transition: transform 0.3s ease, box-shadow 0.2s linear, border 0.2s linear; /* Add transform transition */
-  border: 2px solid #444;
-  background-color: #333;
-  color: #fff;
-  font-size: 14px;
-  letter-spacing: 1px;
-  border-radius: 4px;
-  box-sizing: border-box;
-  position: relative; /* Add position relative */
-}
-
-/* Position the spinner to the left */
-.input-container .mimir-spinner {
-  position: absolute;
-  left: -30px; /* Move further to the left */
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-  transition: opacity 0.3s ease, left 0.3s ease; /* Add transition for left */
-  opacity: 0;
-}
-
-/* Show spinner when container has with-spinner class and position it */
-.input-container.with-spinner .mimir-spinner {
-  opacity: 1;
-  left: 12px; /* Position further to the right when visible - increased from 6px */
-}
-
-/* Add class for when spinner is shown */
-.input-container.with-spinner .input {
-  transform: translateX(36px); /* Increase slide distance to match new spinner position */
-}
-
-.input:focus {
-  outline: none;
-  border: 0.5px solid var(--accent-color);
-  box-shadow: -3px -3px 0px var(--accent-color);
-}
-
-/* Button text animation styles */
-button .span-mother {
-  display: flex;
-  overflow: hidden;
-}
-
-button:hover .span-mother {
-  position: absolute;
-}
-
-button:hover .span-mother span {
-  transform: translateY(1.2em);
-}
-
-button .span-mother span:nth-child(1) {
-  transition: 0.2s;
-}
-
-button .span-mother span:nth-child(2) {
-  transition: 0.3s;
-}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-button .span-mother span:nth-child(3) {
-  transition: 0.4s;
-}
-
-button .span-mother span:nth-child(4) {
-  transition: 0.5s;
-}
-
-button .span-mother span:nth-child(5) {
-  transition: 0.6s;
-}
-
-button .span-mother span:nth-child(6) {
-  transition: 0.7s;
-}
-
-button .span-mother span:nth-child(n+7) {
-  transition: 0.7s; /* For words longer than 6 characters */
-}
-
-button .span-mother2 {
-  display: flex;
-  position: absolute;
-  overflow: hidden;
-}
-
-button .span-mother2 span {
-  transform: translateY(-1.2em);
-}
-
-button:hover .span-mother2 span {
-  transform: translateY(0);
-}
-
-button .span-mother2 span {
-  transition: 0.2s;
-}
-
-button .span-mother2 span:nth-child(2) {
-  transition: 0.3s;
-}
-
-button .span-mother2 span:nth-child(3) {
-  transition: 0.4s;
-}
-
-button .span-mother2 span:nth-child(4) {
-  transition: 0.5s;
-}
-
-button .span-mother2 span:nth-child(5) {
-  transition: 0.6s;
-}
-
-button .span-mother2 span:nth-child(6) {
-  transition: 0.7s;
-}
-
-button .span-mother2 span:nth-child(n+7) {
-  transition: 0.7s; /* For words longer than 6 characters */
-}
-
-/* Fix for buttons keeping their dimensions during hover */
-button {
-  position: relative; /* Add positioning context for absolute children */
-}
-
-.action-button, #enterPromptBtn, #editTextBtn, #generatePromptBtn, #cancelPromptBtn, #editResponseBtn {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 30px; /* Ensure minimum height */
-}
-
-.action-button .span-mother, 
-.action-button .span-mother2,
-#enterPromptBtn .span-mother, 
-#enterPromptBtn .span-mother2,
-#editTextBtn .span-mother, 
-#editTextBtn .span-mother2,
-#generatePromptBtn .span-mother, 
-#generatePromptBtn .span-mother2,
-#cancelPromptBtn .span-mother, 
-#cancelPromptBtn .span-mother2,
-#editResponseBtn .span-mother, 
-#editResponseBtn .span-mother2 {
-  width: 100%;
-  justify-content: center;
-}
-
-/* Fix spacing between characters in animated buttons */
-button .span-mother,
-button .span-mother2 {
-  letter-spacing: normal;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  color: inherit;
-}
-
-button .span-mother span,
-button .span-mother2 span {
-  display: inline-block;
-  margin-right: 0.05em; /* Small spacing between letters */
-  white-space: pre; /* Preserve spaces */
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-}
-
-/* Special handling for specific buttons with long text */
-.action-button[data-action="Explain Like I'm 5"] .span-mother span,
-.action-button[data-action="Explain Like I'm 5"] .span-mother2 span,
-.action-button[data-action="Turn Professional"] .span-mother span,
-.action-button[data-action="Turn Professional"] .span-mother2 span,
-.action-button[data-action="Socratic Review"] .span-mother span,
-.action-button[data-action="Socratic Review"] .span-mother2 span,
-.action-button[data-action="Daily Brief"] .span-mother span,
-.action-button[data-action="Daily Brief"] .span-mother2 span,
-.action-button[data-action="Citation Finder"] .span-mother span,
-.action-button[data-action="Citation Finder"] .span-mother2 span,
-.action-button[data-action="Flashcard Generator"] .span-mother span,
-.action-button[data-action="Flashcard Generator"] .span-mother2 span,
-.action-button[data-action="Translate Text"] .span-mother span,
-.action-button[data-action="Translate Text"] .span-mother2 span,
-.action-button[data-action="Upload Image"] .span-mother span,
-.action-button[data-action="Upload Image"] .span-mother2 span,
-.action-button[data-action="Capture Image"] .span-mother span,
-.action-button[data-action="Capture Image"] .span-mother2 span {
-  margin-right: 0.1em; /* More spacing for longer button texts */
-}
-
-#enterPromptBtn .span-mother span,
-#enterPromptBtn .span-mother2 span,
-#editTextBtn .span-mother span,
-#editTextBtn .span-mother2 span {
-  margin-right: 0.1em; /* More spacing for top buttons */
-}
-
-/* Add specific fixes for Enter Prompt and Edit Text buttons to prevent text movement */
-#enterPromptBtn .span-mother,
-#enterPromptBtn .span-mother2,
-#editTextBtn .span-mother,
-#editTextBtn .span-mother2 {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  top: 0;
-  left: 0;
-}
-
-/* Make sure both visible and hidden text states maintain alignment */
-#enterPromptBtn:hover .span-mother,
-#editTextBtn:hover .span-mother {
-  transform: none;
-  opacity: 0;
-}
-
-#enterPromptBtn .span-mother2 span,
-#editTextBtn .span-mother2 span {
-  transform: translateY(0);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-#enterPromptBtn:hover .span-mother2 span,
-#editTextBtn:hover .span-mother2 span {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Additional style to ensure text stays centered for the special buttons */
-#enterPromptBtn, #editTextBtn, #sidebarModeBtn, #openSettings {
-  display: flex;
-  align-items: center; 
-  justify-content: center;
-  text-align: center;
-}
-
-/* Restore font styles for buttons */
-.action-button .span-mother, 
-.action-button .span-mother2 {
-  font-size: 14px;
-  font-weight: normal;
-  font-family: inherit;
-}
-
-#enterPromptBtn .span-mother, 
-#enterPromptBtn .span-mother2,
-#editTextBtn .span-mother, 
-#editTextBtn .span-mother2,
-#editResponseBtn .span-mother, 
-#editResponseBtn .span-mother2 {
-  font-weight: bold;
-  font-size: 14px;
-  font-family: inherit;
-}
-
-/* Settings view styles */
-#settingsHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.back-button {
-  background: none;
-  border: none;
-  color: var(--accent-color);
-  cursor: pointer;
-  font-size: 20px;
-  padding: 0;
-  margin-right: 5px;
-  transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.back-button:hover {
-  transform: scale(1.2);
-  color: var(--accent-color) !important;
-}
-
-.settings-title {
-  font-size: 22px;
-  margin: 0;
-  color: var(--accent-color);
-  font-family: sans-serif;
-}
-
-.setting-block {
-  margin-bottom: 15px;
-}
-
-.setting-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 0;
-}
-
-.label {
-  font-size: 14px;
-  color: #ddd;
-  margin-right: 10px;
-  flex: 1;
-  font-family: sans-serif;
-}
-
-.checkbox {
-  flex: 2;
-  padding: 4px 8px;
-  border: 1px solid #444;
-  background-color: #333;
-  color: #fff;
-  border-radius: 4px;
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-  position: relative;
-}
-
-.checkbox:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--accent-color);
-}
+h1, h2, p { margin: 0; }
 
-.checkbox option {
-  background-color: #333;
-  color: #fff;
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-#header h2 {
-  margin: 0;
-  text-align: left;
-  display: inline-block;
-}
-
-#tagline {
-  font-family: 'RobotoCondensedMediumItalic', sans-serif;
-  font-size: 12px;
-  color: #888;
-  margin-left: 4px; /* Reduced from 8px to move closer */
-  align-self: center;
-  white-space: nowrap;
-  display: flex;
-  align-items: center; /* Ensure vertical centering */
-}
-
-/* Hide blink search bar and top buttons when prompt section is visible */
-#promptSection:target ~ #topButtonsContainer,
-#promptSection:target ~ .input-container {
-  display: none !important;
-}
-
-/* Limit textarea horizontal resizing on enter prompt page */
-#promptSection textarea {
-  resize: vertical; /* Allow only vertical resizing */
-  max-width: 100%;  /* Prevent expanding wider than container */
-  box-sizing: border-box; /* Include padding and border in width */
-}
-
-/* Bubble mode styles within popup */
-#bubbleView {
-  padding: 20px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 200px;
-}
-
-#bubbleView .bubble-container:hover {
-  cursor: grab;
-}
-
-#bubbleView .bubble-container:active {
-  cursor: grabbing;
-}
+/* ---- views ------------------------------------------------------------ */
 
-/* Result popup overlay styles */
-.result-popup {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.7);
-  z-index: 10000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  box-sizing: border-box;
-}
-
-.result-popup-content {
-  background: #2a2a2a;
-  border: 2px solid var(--accent-color);
-  border-radius: 15px;
-  max-width: 500px;
-  max-height: 80vh;
-  width: 100%;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-}
-
-.result-close-btn {
-  position: absolute;
-  top: 10px;
-  right: 15px;
-  background: none;
-  border: none;
-  font-size: 24px;
-  color: #999;
-  cursor: pointer;
-  font-family: Arial, sans-serif;
-  transition: color 0.2s ease;
-  z-index: 10;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.result-close-btn:hover {
-  color: #fff;
-}
-
-.result-header {
-  font-size: 20px;
-  font-weight: bold;
-  color: var(--accent-color);
-  padding: 2px 100px 15px 20px;
-  font-family: Arial, sans-serif;
-  border-bottom: 1px solid rgba(66, 135, 245, 0.3);
-  flex-shrink: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 50px;
-}
+.view { display: none; }
+.view.active { display: flex; flex-direction: column; }
+#toolsView { height: 600px; overflow: hidden; }
+#settingsView { min-height: 420px; max-height: 600px; overflow-y: auto; }
 
-.result-header-title {
-  flex: 1;
-}
-
-.result-copy-btn {
-  position: absolute;
-  top: 10px;
-  right: 50px;
-  background: var(--accent-color);
-  border: none;
-  color: white;
-  padding: 6px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 12px;
-  font-family: Arial, sans-serif;
-  transition: background-color 0.2s ease;
-}
+/* ---- header ----------------------------------------------------------- */
 
-.result-copy-btn:active {
-  transform: scale(0.95);
+.top-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px 16px 0;
 }
+.brand-logo { width: 28px; height: 28px; flex-shrink: 0; }
+.brand-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.plan-label { margin-left: auto; font-size: 12px; color: var(--text-3); }
 
-/* Special handling for white and black themes */
-:root[style*="--accent-color: #ffffff"] .result-copy-btn {
-  color: #000000 !important;
-  background: #ffffff !important;
+.icon-button {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border: 0; border-radius: 10px; background: transparent; color: var(--icon);
+  display: inline-flex; align-items: center; justify-content: center;
 }
+.icon-button:hover { background: var(--surface); color: var(--text); }
 
-:root[style*="--accent-color: #000000"] .result-copy-btn {
-  color: #ffffff !important;
-  background: #000000 !important;
-  border: 1px solid #ffffff !important;
-}
+/* ---- body: page card + tool groups ------------------------------------ */
 
-.result-body {
-  padding: 20px;
-  color: #fff;
-  font-family: sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  word-wrap: break-word;
+.tools-body {
+  flex: 1 1 auto; min-height: 0;
+  padding: 16px 16px 0;
+  display: flex; flex-direction: column; gap: 14px;
   overflow-y: auto;
-  flex: 1;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(66, 135, 245, 0.6) rgba(42, 42, 42, 0.3);
 }
 
-.result-body::-webkit-scrollbar {
-  width: 8px;
+.tools-body[hidden] { display: none; }
+
+.page-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border);
+}
+.page-icon {
+  width: 36px; height: 36px; flex-shrink: 0; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--accent-text) 16%, var(--surface)); color: var(--accent-text);
+}
+.page-card[data-kind="youtube"] .page-icon { background: color-mix(in srgb, var(--danger) 16%, var(--surface)); color: var(--danger); }
+.page-card[data-kind="restricted"] .page-icon { background: var(--surface-strong); color: var(--icon); }
+.page-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.page-title, .page-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.page-meta { font-size: 11.5px; color: var(--text-3); }
+.page-action {
+  height: 32px; padding: 0 12px; flex-shrink: 0;
+  border: 0; border-radius: 8px;
+  background: var(--accent-fill); color: var(--on-accent);
+  font-size: 12.5px; font-weight: 600;
+}
+.page-action:hover { filter: brightness(1.08); }
+
+.tool-groups { display: flex; flex-direction: column; gap: 14px; }
+.tool-group { display: flex; flex-direction: column; gap: 8px; }
+.group-title {
+  font-size: 12px; font-weight: 600; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.tile-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tile {
+  position: relative; min-height: 66px; padding: 8px 4px;
+  border: 0; border-radius: var(--radius);
+  background: var(--surface); color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font-size: 11.5px; font-weight: 500; line-height: 1.2; text-align: center;
+  overflow-wrap: break-word; hyphens: manual;
+}
+.tile:hover { background: var(--surface-hover); }
+.tile svg { color: var(--accent-text); flex-shrink: 0; }
+.tile .pro-dot { position: absolute; top: 6px; right: 6px; }
+body.is-pro .tile .pro-dot, body.is-pro .tile .pro-text { display: none; }
+
+/* Pro: no Go Pro banner, so the tiles grow into the space it leaves. */
+body.is-pro .tile-grid { gap: 8px; }
+body.is-pro .tile { min-height: 88px; gap: 9px; border-radius: 14px; }
+body.is-pro .tile svg { width: 26px; height: 26px; }
+body.is-pro .tool-group { gap: 10px; }
+
+.pro-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--pro);
+  display: inline-block; flex-shrink: 0;
 }
 
-.result-body::-webkit-scrollbar-track {
-  background: rgba(42, 42, 42, 0.3);
-  border-radius: 4px;
-}
+/* ---- Enter Prompt ------------------------------------------------------ */
 
-.result-body::-webkit-scrollbar-thumb {
-  background: rgba(66, 135, 245, 0.6);
-  border-radius: 4px;
+.prompt-section {
+  flex: 1 1 auto; min-height: 0;
+  padding: 16px; display: flex; flex-direction: column; gap: 10px;
 }
-
-.result-body::-webkit-scrollbar-thumb:hover {
-  background: rgba(66, 135, 245, 0.8);
+.prompt-section[hidden] { display: none; }
+.prompt-label { font-size: 13px; color: var(--text-2); }
+.prompt-input {
+  flex: 1 1 auto; min-height: 160px; resize: none;
+  padding: 12px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  font-size: 14px; line-height: 1.5;
 }
+.prompt-input:focus { border-color: var(--accent-text); outline: none; }
+.prompt-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
-/* Animation for result popup */
+.primary-button, .secondary-button {
+  min-height: 40px; padding: 0 16px; border-radius: 10px; font-weight: 600; font-size: 13.5px;
+}
+.primary-button { border: 0; background: var(--accent-fill); color: var(--on-accent); }
+.secondary-button { border: 1px solid var(--border); background: transparent; color: var(--text); }
+.secondary-button:hover { background: var(--surface); }
+
+/* ---- Pro banner + bottom bar -------------------------------------------- */
+
+.pro-banner {
+  margin: 12px 16px; padding: 12px 14px; border-radius: var(--radius);
+  background: var(--surface-strong);
+  display: flex; align-items: center; gap: 12px;
+}
+.pro-banner[hidden] { display: none; }
+.pro-banner .pro-dot { width: 8px; height: 8px; }
+.pro-banner-text { flex: 1 1 auto; font-size: 12.5px; line-height: 1.4; color: var(--text-2); }
+.pro-button {
+  min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px;
+  background: var(--pro); color: var(--on-pro); font-size: 13px; font-weight: 600; flex-shrink: 0;
+}
+.pro-button:hover { filter: brightness(1.06); }
+
+.bottom-nav {
+  margin-top: auto;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--divider);
+}
+.nav-button {
+  min-height: 52px; padding: 4px 2px; border: 0; background: transparent; color: var(--icon);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11px; font-weight: 500; line-height: 1.2; text-align: center;
+}
+.nav-button:hover { color: var(--text); background: var(--surface); }
+
+/* ---- settings ----------------------------------------------------------- */
+
+#settingsView .top-bar { padding-bottom: 4px; }
+.settings-title { font-size: 18px; font-weight: 700; }
+.settings-body { padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 18px; }
+.setting-group { display: flex; flex-direction: column; gap: 8px; }
+.group-label {
+  display: flex; align-items: center; gap: 8px; margin: 0 2px;
+  font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em;
+}
+.group-icon { display: inline-flex; color: var(--accent-text); }
+.setting-card {
+  padding: 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 12px; align-items: flex-start;
+}
+.setting-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.setting-row.stacked { flex-direction: column; align-items: stretch; gap: 8px; }
+.setting-row.stacked .select { max-width: none; width: 100%; }
+.label { font-size: 14px; font-weight: 500; color: var(--text); }
+.select {
+  min-height: 36px; max-width: 170px; padding: 0 10px; border-radius: 8px;
+  background: var(--bg); border: 1px solid var(--border); color: var(--text);
+}
+.setting-help { font-size: 12.5px; line-height: 1.5; color: var(--text-3); }
+.device-status { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); }
+.device-status:has(#deviceStatusText:empty) { display: none; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-text); flex-shrink: 0; }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Pro appearance */
+.pro-pill {
+  margin-left: 2px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; letter-spacing: 0.04em;
+  background: var(--badge-bg, var(--pro)); color: var(--badge-fg, var(--on-pro)); font-weight: 700;
+}
+.pack-field { width: 100%; margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
+.pack-field legend { padding: 0; margin-bottom: 8px; }
+.pack-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pack {
+  position: relative; display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+  padding: 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg);
+}
+.pack input { position: absolute; opacity: 0; pointer-events: none; }
+.pack:has(input:checked) { border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text); }
+.pack:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pack-preview {
+  height: 34px; border-radius: 6px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 3px; padding: 4px;
+}
+.pack-preview span { border-radius: 3px; }
+.pack-name { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; }
+.pack-preview span:last-child { display: flex; align-items: center; justify-content: center; }
+.pack-mark { width: 20px; height: 20px; border-radius: 5px; }
+.pack-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pack .lock-icon, .pro-lock { color: var(--text-3); }
+.pro-lock { display: inline-flex; vertical-align: -2px; }
+.pro-lock[hidden] { display: none; }
+.color-controls { display: flex; align-items: center; gap: 8px; }
+#customAccent {
+  width: 40px; height: 32px; padding: 2px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); cursor: pointer;
+}
+.secondary-button.small { min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+
+.swatch {
+  width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent);
+}
+.swatch.selected { outline: 2px solid var(--text); outline-offset: 2px; }
+.swatches.by-pack { opacity: 0.4; pointer-events: none; }
+.select:disabled { opacity: 0.6; }
+
+/* the history toggle as a switch */
+.toggle {
+  appearance: none; width: 40px; height: 22px; margin: 0; flex-shrink: 0; cursor: pointer;
+  border-radius: 999px; background: var(--border); position: relative; transition: background-color 0.15s ease;
+}
+.toggle::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--text-2); transition: transform 0.15s ease;
+}
+.toggle:checked { background: var(--accent-fill); }
+.toggle:checked::after { transform: translateX(18px); background: var(--on-accent); }
+
+.secondary-button.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.secondary-button.danger:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+progress { width: 100%; accent-color: var(--accent-fill); }
+.settings-links { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 0 2px; }
+.settings-links a { color: var(--accent-text); }
+
+/* ---- result dialog (Blink answers, short messages) ----------------------- */
+
 .result-popup {
-  animation: resultPopupFadeIn 0.3s ease-out;
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(0, 0, 0, 0.55); align-items: center; justify-content: center; padding: 16px;
 }
-
 .result-popup-content {
-  animation: resultPopupSlideIn 0.3s ease-out;
+  width: 100%; max-height: 520px; display: flex; flex-direction: column; gap: 10px;
+  padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+.result-header { display: flex; align-items: center; gap: 8px; }
+.result-header-title { flex: 1 1 auto; font-size: 15px; font-weight: 600; }
+.result-copy-btn {
+  min-height: 32px; padding: 0 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12.5px; font-weight: 600;
+}
+.result-body {
+  overflow-y: auto; font-size: 14px; line-height: 1.55; color: var(--text); white-space: pre-wrap;
 }
 
-@keyframes resultPopupFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
+/* ---- upgrade dialog ----------------------------------------------------- */
 
-@keyframes resultPopupSlideIn {
-  from {
-    transform: scale(0.8) translateY(-20px);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1) translateY(0);
-    opacity: 1;
-  }
-}
-
-/* White theme text color overrides - REMOVED GENERAL TEXT OVERRIDES */
-/* Remove the general text color overrides that were making all text black */
-
-/* When white theme is active, override ONLY button text colors */
-:root[style*="--accent-color: #ffffff"] .action-button,
-:root[style*="--accent-color: #ffffff"] #enterPromptBtn,
-:root[style*="--accent-color: #ffffff"] #editTextBtn,
-:root[style*="--accent-color: #ffffff"] #bubbleModeBtn,
-:root[style*="--accent-color: #ffffff"] #generatePromptBtn,
-:root[style*="--accent-color: #ffffff"] #cancelPromptBtn {
-  color: #000000 !important;
-}
-
-/* White theme button span text overrides for animated buttons */
-:root[style*="--accent-color: #ffffff"] .action-button .span-mother span,
-:root[style*="--accent-color: #ffffff"] .action-button .span-mother2 span {
-  color: #000000 !important;
-}
-
-/* Keep non-button text white for white theme */
-:root[style*="--accent-color: #ffffff"] body,
-:root[style*="--accent-color: #ffffff"] h2,
-:root[style*="--accent-color: #ffffff"] .settings-title,
-:root[style*="--accent-color: #ffffff"] #tagline,
-:root[style*="--accent-color: #ffffff"] #openSettings,
-:root[style*="--accent-color: #ffffff"] .back-button,
-:root[style*="--accent-color: #ffffff"] .label {
-  color: #ffffff !important;
-}
-
-/* Ensure settings view labels stay white for white theme */
-:root[style*="--accent-color: #ffffff"] #settingsView .label,
-:root[style*="--accent-color: #ffffff"] #settingsView .settings-title {
-  color: #ffffff !important;
-}
-
-/* Keep non-button text white for black theme */
-:root[style*="--accent-color: #000000"] body,
-:root[style*="--accent-color: #000000"] h2,
-:root[style*="--accent-color: #000000"] .settings-title,
-:root[style*="--accent-color: #000000"] #tagline,
-:root[style*="--accent-color: #000000"] #openSettings,
-:root[style*="--accent-color: #000000"] .back-button,
-:root[style*="--accent-color: #000000"] .label {
-  color: #ffffff !important;
-}
-
-/* Ensure settings view labels stay white for black theme */
-:root[style*="--accent-color: #000000"] #settingsView .label,
-:root[style*="--accent-color: #000000"] #settingsView .settings-title {
-  color: #ffffff !important;
-}
-
-/* Add white borders to buttons for black theme */
-:root[style*="--accent-color: #000000"] .action-button,
-:root[style*="--accent-color: #000000"] #enterPromptBtn,
-:root[style*="--accent-color: #000000"] #editTextBtn,
-:root[style*="--accent-color: #000000"] #bubbleModeBtn,
-:root[style*="--accent-color: #000000"] #generatePromptBtn,
-:root[style*="--accent-color: #000000"] #cancelPromptBtn {
-  border: 1px solid #ffffff !important;
-}
-
-/* Upgrade dialog (was injected from popup.js) */
-@font-face {
-  font-family: 'RobotoCondensedMediumItalic';
-  src: url('/fonts/RobotoCondensed-MediumItalic.ttf') format('truetype');
-  font-style: italic;
-}
 #mimir-upgrade-modal {
-  position: fixed; inset: 0; z-index: 9999; display: flex;
-  background: rgba(0, 0, 0, 0.45); justify-content: center; align-items: center;
+  position: fixed; inset: 0; z-index: 110; background: rgba(0, 0, 0, 0.6);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
 }
 #mimir-upgrade-modal[hidden] { display: none; }
-#mimir-upgrade-modal, #mimir-upgrade-modal * { font-family: 'RobotoCondensedMediumItalic', Arial, sans-serif; }
 .mimir-upgrade-modal-content {
-  background: #232323; color: #fff; border-radius: 10px; padding: 28px 24px 20px;
-  min-width: 260px; max-width: 340px; box-shadow: 0 8px 32px #0008; text-align: center; position: relative;
+  width: 100%; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 10px; text-align: center;
 }
-.mimir-upgrade-title { font-size: 20px; font-weight: bold; margin-bottom: 10px; }
-.mimir-upgrade-msg { font-size: 15px; margin-bottom: 18px; }
-.mimir-upgrade-price { font-size: 13px; opacity: 0.8; margin-bottom: 12px; }
-.mimir-upgrade-go {
-  display: inline-block; background: var(--accent-color, #4287f5); color: #fff; font-weight: bold;
-  padding: 8px 18px; border: none; border-radius: 5px; cursor: pointer; font-size: 15px; margin-bottom: 10px;
-}
-.mimir-upgrade-login { background: none; border: none; color: #bbb; text-decoration: underline; cursor: pointer; font-size: 12px; }
-
-/* ---- Moved from inline styles (4.1.0) ---- */
-.brand-row { display: flex; align-items: center; gap: 4px; }
-.brand-title { margin: 0; text-align: left; }
-.blink-spinner { display: none; position: absolute; left: -30px; top: 50%; transform: translateY(-50%); z-index: 2; }
-button.icon { background: none; border: 0; padding: 4px; color: var(--accent-text); display: flex; }
-.prompt-section { display: none; margin: 10px 0; }
-.prompt-label { display: block; font-size: 12px; color: #aaa; margin: 0 0 5px; font-family: sans-serif; }
-.prompt-input {
-  width: 100%; min-height: 80px; padding: 8px; box-sizing: border-box; border: 1px solid #444;
-  background-color: #333; color: #fff; border-radius: 4px; margin-bottom: 10px; font: inherit;
-}
-.prompt-actions { display: flex; justify-content: space-between; }
-.prompt-generate, .prompt-cancel { color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
-.prompt-generate { background-color: var(--accent-color); color: var(--on-accent, #fff); font-weight: bold; }
-.prompt-cancel { background-color: #555; }
-.top-button {
-  flex: 0.5; display: block; background-color: var(--accent-color); color: var(--on-accent, #fff); font-weight: bold;
-  padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;
-}
-.settings-header-row { display: flex; align-items: center; gap: 8px; }
-.back-button { background: none; border: none; color: var(--accent-text); cursor: pointer; font-size: 20px; padding: 0; margin-right: 5px; }
-.settings-links { margin-top: 16px; font-size: 13px; }
-.settings-links a { color: var(--accent-text); }
-.result-popup { display: none; }
-.result-copy-btn {
-  position: absolute; top: 10px; right: 50px; background: var(--accent-color); border: none; color: #fff;
-  padding: 6px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; font-family: Arial, sans-serif;
-}
-.palette-hint { margin: 12px 0 0; font-size: 12px; color: #aaa; font-family: sans-serif; text-align: center; }
-.palette-hint kbd {
-  background: #333; border: 1px solid #555; border-bottom-width: 2px; border-radius: 4px;
-  padding: 0 4px; font: 11px ui-monospace, monospace; color: #ddd;
+.mimir-upgrade-title { font-size: 18px; font-weight: 700; }
+.mimir-upgrade-msg { font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
+.mimir-upgrade-price { font-size: 15px; font-weight: 600; color: var(--pro); }
+.mimir-upgrade-price:empty { display: none; }
+.mimir-upgrade-go { min-height: 42px; width: 100%; }
+.mimir-upgrade-login {
+  min-height: 36px; border: 0; background: transparent; color: var(--accent-text);
+  font-size: 13px; text-decoration: underline;
 }
 
-/* ---- Settings: AI processing, history ---- */
-.setting-help { font-size: 12px; color: #b8b8b8; margin: 4px 0 8px; font-family: sans-serif; line-height: 1.4; }
-.setting-button {
-  background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; padding: 5px 10px;
-  cursor: pointer; font-size: 12px; margin-bottom: 6px;
+@media (prefers-reduced-motion: no-preference) {
+  .tile, .nav-button, .icon-button, .page-action { transition: background-color 0.15s ease, color 0.15s ease; }
 }
-.toggle { width: 18px; height: 18px; accent-color: var(--accent-color); }
-#deviceProgress { width: 100%; accent-color: var(--accent-color); }
-
-/* ---- Accessibility ---- */
-:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
-.action-button:focus-visible, .top-button:focus-visible { outline-color: #fff; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-}
-/* Equal-width top buttons (beats the legacy #enterPromptBtn { flex: 1 } rule). */
-#topButtonsContainer .top-button { flex: 1 1 0; min-width: 0; }

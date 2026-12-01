@@ -5,7 +5,7 @@ Chrome MV3 extension built with **WXT + TypeScript** (`src/`). See README.md for
 ## Rules that matter
 
 - **Never render model output as HTML.** Use `renderMarkdown()` / `escapeHtml()` from `src/lib/markdown.ts`,
-  or `textContent`. This matters most in `src/bubble/ui.ts`, which runs inside web pages.
+  or `textContent`. This matters most in `src/pick/picker.ts`, which runs inside web pages.
 - **All server calls go through `apiFetch()`** (`src/lib/api.ts`), or the background proxy from page
   context. It adds the install ID and ExtensionPay key headers and refuses non-Mimir URLs.
 - **`chrome.sidePanel.open()` must be called synchronously inside the user's gesture.** Open first,

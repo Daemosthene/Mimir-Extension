@@ -21,6 +21,11 @@ export type JobInput =
   | { kind: "prompt"; action: string; text: string }
   | { kind: "chat"; text: string; source: PageSource | null }
   | { kind: "history" }
+  | { kind: "skills" }
+  /** A YouTube video with no transcript: offer its title and description instead. */
+  | { kind: "noTranscript"; action: string; title: string; skillId?: string }
+  /** Waiting for the user to highlight text on the page for `action`. */
+  | { kind: "pick"; action: string; skillName?: string; reason?: "transcript" }
   | { kind: "upload"; action: "Upload Image" }
   | { kind: "locked"; action: string; message: string }
   | { kind: "message"; action: string; message: string };

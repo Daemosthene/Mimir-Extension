@@ -5,11 +5,11 @@ import { byId } from "./dom";
 let returnFocus: HTMLElement | null = null;
 
 export function showResult(text: string, title = "Mimir", { isError = false } = {}): void {
-  returnFocus = document.activeElement as HTMLElement | null;
+  const overlay = byId("resultPopup");
+  if (overlay.style.display !== "flex") returnFocus = document.activeElement as HTMLElement | null;
   byId("resultPopupText").textContent = text;
   byId("resultTitle").textContent = title;
   byId("resultCopyBtn").style.display = isError || !text.trim() ? "none" : "inline-block";
-  const overlay = byId("resultPopup");
   overlay.style.display = "flex";
   byId("resultCloseBtn").focus();
 }

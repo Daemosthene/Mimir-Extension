@@ -9,7 +9,7 @@ and quiz yourself, with results in Chrome's side panel.
 
 - **Right-click** selected text → **Mimir Tools** → pick a tool. The result streams into the side panel.
 - **Keyboard shortcuts:** `Ctrl+Shift+1` Summarize, `2` Explain Like I'm 5, `3` Citation Finder, `4` Translate.
-- **Toolbar popup:** every tool, **Blink** (a quick one-line answer), **Enter Prompt**, the prompt editor, bubble mode, and the theme setting.
+- **Toolbar popup:** every tool, **Blink** (a quick one-line answer), **Enter Prompt**, the prompt editor, and the theme setting.
 - **Side panel:** re-run another tool on the same text, ask follow-up questions, upload an image, copy the result, or open it in the editor.
 - **Chat with the page:** right-click → **Mimir Tools → Chat with this page**, or ask follow-ups under any result.
 - **On-device AI:** where Chrome's built-in model is available, Summarize, Explain, Translate, Definition and page
@@ -21,7 +21,6 @@ and quiz yourself, with results in Chrome's side panel.
   friendlier. Replaced in place; `Ctrl+Z` undoes it.
 - **YouTube:** on a video, tools use its captions instead of the page's text.
 - **Command palette:** `Ctrl+K` (`⌘K` on Mac) in the popup or side panel runs any tool or command by name.
-- **Bubble mode:** a small floating toolbox on the page itself.
 - **Languages:** English, Spanish, French, German and Brazilian Portuguese (follows Chrome's language).
 - First install opens a short welcome page.
 
@@ -85,8 +84,8 @@ Chromium build.
 ```
 src/
   entrypoints/
-    background.ts          service worker: context menu, shortcuts, Pro status, proxy for the bubble
-    bubble.ts              injected on demand by the popup → src/bubble/ui.ts
+    background.ts          service worker: context menu, shortcuts, Pro status, picking text
+    pick.ts                injected when a tool waits for highlighted text → src/pick/picker.ts
     extpay.content.ts      ExtensionPay's purchase notification (extensionpay.com only)
     popup/                 toolbar popup (tools, Blink, Enter Prompt, settings, upgrade)
     sidepanel/             results, chips, follow-ups, image upload
@@ -95,7 +94,7 @@ src/
   lib/                     shared, unit-tested modules (api, tools, markdown, i18n, palette, theme, history,
                            export, youtube, rewrite, …)
   lib/ai/                  engine.ts picks on-device (ondevice.ts) or cloud (cloud.ts) per request
-  bubble/ui.ts             floating in-page toolbox (Shadow DOM, keyboard accessible)
+  pick/picker.ts           "highlight text for…" banner (Shadow DOM)
 public/                    icons (one set per theme), fonts, _locales (generated)
 scripts/locales.py         source of truth for UI strings → public/_locales/*/messages.json
 tests/unit/                Vitest

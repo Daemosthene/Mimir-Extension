@@ -4,7 +4,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist/", ".output/", ".wxt/", "node_modules/", "legacy/", "coverage/", "src/bubble/bubble.ts"] },
+  { ignores: ["dist/", "dist-old-*/", ".output/", ".wxt/", "node_modules/", "legacy/", "coverage/"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -21,7 +21,7 @@ export default tseslint.config(
   },
   {
     // Playwright callbacks passed to evaluate() run inside the browser.
-    files: ["tests/e2e/**/*.mjs"],
+    files: ["tests/e2e/**/*.mjs", "scripts/**/*.mjs"],
     languageOptions: { globals: { ...globals.node, ...globals.browser, ...globals.webextensions } }
   }
 );

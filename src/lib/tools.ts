@@ -1,6 +1,7 @@
 // The tools Mimir offers, which ones are Pro, and how each is sent to the server.
 
 import { t } from "./i18n";
+import { isIconName, type IconName } from "./icons";
 
 export interface ToolInfo {
   /** Server action name — never translated. */
@@ -32,12 +33,11 @@ export const TOOL_IDS: Readonly<Record<string, string>> = {
   "Generate Essay": "enterPrompt"
 };
 
-/** Icons for compact tool grids (bubble, command palette). */
-export const TOOL_ICONS: Readonly<Record<string, string>> = {
-  summarize: "📄", eli5: "🧒", translate: "🌐", definition: "📖", professional: "💼",
-  socratic: "🤔", dailyBrief: "📅", citation: "📚", flashcards: "🎴", uploadImage: "📷",
-  aiDetector: "🤖", enterPrompt: "📝", blink: "⚡", chat: "💬", rewrite: "✍️", custom: "✨"
-};
+/** The line icon for a tool (see src/lib/icons.ts); falls back to a sparkle. */
+export function toolIcon(action: string): IconName {
+  const id = TOOL_IDS[action];
+  return isIconName(id) ? id : "custom";
+}
 
 /** Translated display name for a server action (falls back to the action itself). */
 export function toolLabel(action: string): string {
@@ -115,6 +115,14 @@ export function isGated(action: string): boolean {
 
 /** Tools that need a selection (no whole-page fallback). */
 export const SELECTION_ONLY_TOOLS: ReadonlySet<string> = new Set(["Definition"]);
+
+/** Shortest text (in characters) each tool accepts. Must match the server's check. */
+const SHORT_TEXT_MIN: Readonly<Record<string, number>> = { Blink: 2, Definition: 1, "Translate Text": 1, "AI Detector": 50 };
+export const DEFAULT_MIN_TEXT = 10;
+
+export function minTextLength(action: string): number {
+  return SHORT_TEXT_MIN[action] ?? DEFAULT_MIN_TEXT;
+}
 
 /** Shown when the local free use for a gated tool is spent. */
 export function lockedMessage(): string {

@@ -1,35 +1,25 @@
 # Known issues and follow-ups
 
-## PDF reading stalls after a permission card for another site (open)
+No open issues. Notes on what was fixed, in case something similar comes back:
 
-**What happens:** in the end-to-end suite, a PDF job for a site Mimir is already allowed on stalls at
-"Reading the PDF…" when it comes right after a PDF job for a site that is *not* yet allowed (the panel showed
-the "Allow and continue" card). The panel's `fetch()` of the PDF never resolves, even though Playwright reports
-the routed response as fulfilled.
+## Fixed: "PDF reading stalls", "intermittent chat", "history entry" test failures
 
-**What's been ruled out:**
-- pdf.js itself: parsing the same file in the same panel works (≈400 ms); unit tests parse real PDFs.
-- The pdf.js worker: it loads with the right MIME type and reports ready.
-- The fetch: identical fetches from the same page, from a `storage.onChanged` callback, and after
-  `permissions.contains()` all succeed in a few milliseconds, even *while* the panel's fetch is stuck.
-- Extension CSP (fixed: `connect-src` now allows `https:`/`http:`), the HTTP cache (`cache: "no-store"`),
-  multiple open side panels, and posting the job from the page vs. the service worker.
-- A standalone run with only the allowed-site job succeeds end to end.
+**What it looked like:** in the end-to-end suite, the PDF checks always failed with the panel showing
+"Reading the PDF…", and the first chat question and opening a history entry failed now and then.
 
-**Not yet known:** whether this is a Playwright/test-harness artifact or a real bug that users could hit
-(e.g. a user declines permission for one site, then opens a PDF on another).
+**Real cause:** the test, not Mimir. Playwright's `page.waitForFunction()` runs its condition through
+`eval`, which Mimir's extension pages correctly forbid (`script-src 'self'`). Every such wait failed
+instantly, the error was swallowed by `.catch(() => {})`, and the checks ran a moment after the work
+had started. Manual use was never affected.
 
-**Next steps:**
-1. Reproduce manually in real Chrome: open a PDF on an unapproved site (see the card), then a PDF on an approved
-   site, and run Summarize.
-2. If it reproduces: try fetching from the background service worker instead of the panel, and log
-   `chrome.webRequest`-level events.
-3. Restore the two PDF checks in `tests/e2e/run.mjs` (isolated PDF session) to green before shipping PDFs widely.
+**Fix:** `tests/e2e/run.mjs` now waits with `waitUntil()`, which polls with `page.evaluate()`. The
+history check also compares against the entry it actually opens. All 135 checks pass.
 
-Until then, PDF support is best-effort: selecting text inside a PDF and using the right-click menu always works.
+**Also changed while investigating (kept, as they make PDF reading sturdier):**
+- The PDF download happens in the background service worker (`fetchPdf`), with a 45-second limit and a
+  check that the response really is a PDF (a sign-in page gets a clear message instead of a parse error).
+- The side panel gives up after 50 seconds if no reply comes back, so it can't stay on "Reading…".
+- The PDF test serves its file from a real local web server instead of Playwright's request routing.
 
-## Intermittent: first chat question in the e2e suite
-
-The first cloud chat question sometimes takes longer than the test's 8-second wait in the long e2e run.
-It passed in most runs after the availability cache and local free-use check were added. Not seen outside the
-harness.
+When writing new e2e checks for extension pages: use `waitUntil(page, () => …)`, never
+`page.waitForFunction`.

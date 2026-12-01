@@ -239,9 +239,6 @@
   "editText": {
     "message": "Editar texto"
   },
-  "bubbleMode": {
-    "message": "Modo bolha"
-  },
   "themeColor": {
     "message": "Cor do tema"
   },
@@ -337,12 +334,6 @@
   },
   "nothingInImage": {
     "message": "Não foi possível ler nada nesta imagem."
-  },
-  "bubbleTools": {
-    "message": "Ferramentas do Mimir"
-  },
-  "bubbleHint": {
-    "message": "Selecione um texto na página e escolha uma ferramenta."
   },
   "editorTitle": {
     "message": "Editor do Mimir"
@@ -721,5 +712,248 @@
   },
   "pdfTimeout": {
     "message": "A leitura deste PDF demorou demais."
+  },
+  "group_understand": {
+    "message": "Entender"
+  },
+  "group_study": {
+    "message": "Estudar"
+  },
+  "group_write": {
+    "message": "Escrever e revisar"
+  },
+  "tile_summarize": {
+    "message": "Resumir"
+  },
+  "tile_eli5": {
+    "message": "Explicar"
+  },
+  "tile_translate": {
+    "message": "Traduzir"
+  },
+  "tile_definition": {
+    "message": "Definir"
+  },
+  "tile_flashcards": {
+    "message": "Flashcards"
+  },
+  "tile_socratic": {
+    "message": "Socrático"
+  },
+  "tile_citation": {
+    "message": "Citações"
+  },
+  "tile_dailyBrief": {
+    "message": "Resumo diário"
+  },
+  "tile_enterPrompt": {
+    "message": "Escrever"
+  },
+  "tile_professional": {
+    "message": "Profissional"
+  },
+  "tile_uploadImage": {
+    "message": "Imagem"
+  },
+  "tile_aiDetector": {
+    "message": "Detector de IA"
+  },
+  "planFree": {
+    "message": "Plano gratuito"
+  },
+  "planPro": {
+    "message": "Pro"
+  },
+  "proBanner": {
+    "message": "Ferramentas Pro: 1 uso grátis por dia cada"
+  },
+  "searchAsk": {
+    "message": "Pergunte ou encontre uma ferramenta (Ctrl+K)"
+  },
+  "searchPlaceholder": {
+    "message": "Faça uma pergunta ou encontre uma ferramenta…"
+  },
+  "paletteAsk": {
+    "message": "Perguntar ao Mimir: $1"
+  },
+  "pageYouTube": {
+    "message": "Vídeo do YouTube"
+  },
+  "pagePdf": {
+    "message": "PDF"
+  },
+  "pageRestricted": {
+    "message": "O Mimir não pode ler esta página"
+  },
+  "pageRestrictedHint": {
+    "message": "Abra um site, vídeo ou PDF para usá-lo."
+  },
+  "mainNav": {
+    "message": "Seções do Mimir"
+  },
+  "pickBanner": {
+    "message": "Destaque um texto para $1"
+  },
+  "pickHint": {
+    "message": "Executa ao soltar · Esc para cancelar"
+  },
+  "pickTitle": {
+    "message": "Destaque um texto na página"
+  },
+  "pickBody": {
+    "message": "Selecione o texto que quer usar com $1. Ele é executado assim que você soltar o mouse."
+  },
+  "pickWholePage": {
+    "message": "Usar a página inteira"
+  },
+  "pickCancelled": {
+    "message": "Cancelado. Escolha uma ferramenta de novo para recomeçar."
+  },
+  "msgTooShort": {
+    "message": "$1 precisa de pelo menos $2 caracteres. Selecione um pouco mais de texto e tente de novo."
+  },
+  "pickTooShort": {
+    "message": "Selecione um pouco mais: pelo menos $1 caracteres"
+  },
+  "sidePanel": {
+    "message": "Painel lateral"
+  },
+  "settingsAppearance": {
+    "message": "Aparência"
+  },
+  "settingsAi": {
+    "message": "IA"
+  },
+  "closePanel": {
+    "message": "Fechar o painel lateral"
+  },
+  "searchPanel": {
+    "message": "Buscar ferramentas e ações"
+  },
+  "noTranscriptTitle": {
+    "message": "Este vídeo não tem transcrição"
+  },
+  "noTranscriptBody": {
+    "message": "“$1” não tem transcrição, então o Mimir não pode resumir o que é dito. Você pode usar o título e a descrição."
+  },
+  "noTranscriptUseDescription": {
+    "message": "Usar o título e a descrição"
+  },
+  "youtubeDescriptionOf": {
+    "message": "Descrição: $1"
+  },
+  "editorAskTitle": {
+    "message": "Pergunte ao Mimir"
+  },
+  "editorPagePlaceholder": {
+    "message": "Comece a escrever ou peça um roteiro ao Mimir acima…"
+  },
+  "editorUndo": {
+    "message": "Desfazer"
+  },
+  "editorRedo": {
+    "message": "Refazer"
+  },
+  "blockFormat": {
+    "message": "Estilo do texto"
+  },
+  "blockParagraph": {
+    "message": "Texto normal"
+  },
+  "blockH1": {
+    "message": "Título 1"
+  },
+  "blockH2": {
+    "message": "Título 2"
+  },
+  "blockH3": {
+    "message": "Título 3"
+  },
+  "bulletList": {
+    "message": "Lista com marcadores"
+  },
+  "numberList": {
+    "message": "Lista numerada"
+  },
+  "rewriteSelection": {
+    "message": "Reescrever seleção"
+  },
+  "rewriteSelectionHelp": {
+    "message": "Selecione um texto no editor, escolha um estilo e reescreva com o Mimir"
+  },
+  "wordCount": {
+    "message": "$1 palavras"
+  },
+  "charCount": {
+    "message": "$1 caracteres"
+  },
+  "readTime": {
+    "message": "$1 min de leitura"
+  },
+  "draftSaving": {
+    "message": "Salvando…"
+  },
+  "draftSaved": {
+    "message": "Rascunho salvo"
+  },
+  "draftRestored": {
+    "message": "Último rascunho restaurado"
+  },
+  "pickTranscriptBanner": {
+    "message": "Destaque a transcrição para $1"
+  },
+  "pickTranscriptBody": {
+    "message": "O Mimir abriu a transcrição do vídeo, mas não conseguiu lê-la. Destaque você mesmo o texto da transcrição e $1 será executado ao soltar."
+  },
+  "noTranscriptHighlight": {
+    "message": "Destacar o texto eu mesmo"
+  },
+  "settingsProLook": {
+    "message": "Visual Pro"
+  },
+  "themePack": {
+    "message": "Pacote de tema"
+  },
+  "pack_classic": {
+    "message": "Clássico"
+  },
+  "pack_midnight": {
+    "message": "Meia-noite"
+  },
+  "pack_forest": {
+    "message": "Floresta"
+  },
+  "pack_nord": {
+    "message": "Nord"
+  },
+  "pack_parchment": {
+    "message": "Pergaminho"
+  },
+  "customAccent": {
+    "message": "Cor personalizada"
+  },
+  "customAccentReset": {
+    "message": "Redefinir"
+  },
+  "customAccentHelp": {
+    "message": "Qualquer cor que você quiser. O Mimir a ajusta quando preciso para o texto continuar legível, e o ícone da barra a acompanha."
+  },
+  "animationsSetting": {
+    "message": "Animações"
+  },
+  "animationsHelp": {
+    "message": "Os ícones se desenham ao passar o mouse, o logo pulsa enquanto o Mimir escreve e os botões brilham suavemente. Sempre desligadas se o sistema pedir menos movimento."
+  },
+  "proThemesPitch": {
+    "message": "Pacotes de tema, cores personalizadas e animações vêm com o Mimir Pro."
+  },
+  "themeColorByPack": {
+    "message": "O pacote $1 define as cores. Mude para Clássico para escolher uma cor de tema."
+  },
+  "themeColorByCustom": {
+    "message": "Sua cor personalizada está em uso. Redefina-a para escolher uma cor de tema."
+  },
+  "pdfNotPdf": {
+    "message": "Esse link não retornou um PDF. O site pode pedir que você entre primeiro: abra o PDF nesta guia e tente de novo."
   }
 }

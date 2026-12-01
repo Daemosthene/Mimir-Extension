@@ -28,6 +28,31 @@ export function pdfFileName(url: string): string {
 }
 
 export const PDF_MAX_BYTES = 30 * 1024 * 1024;
+/** How long the background may take to download a PDF. */
+export const PDF_FETCH_TIMEOUT_MS = 45_000;
+
+/** Bytes -> base64, in chunks (runtime messages carry JSON, not ArrayBuffers). */
+export function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(binary);
+}
+
+export function base64ToBytes(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+/** Quick check that downloaded bytes really are a PDF (they start with "%PDF-"). */
+export function looksLikePdf(bytes: Uint8Array): boolean {
+  const head = String.fromCharCode(...bytes.subarray(0, 1024));
+  return head.includes("%PDF-");
+}
 export const PDF_MAX_PAGES = 80;
 export const PDF_MAX_CHARS = 200_000;
 

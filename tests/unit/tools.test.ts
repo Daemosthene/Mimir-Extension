@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRequestBody, gateName, isGated, isMultipleChoiceQuestion, promptAction } from "@/lib/tools";
+import { buildRequestBody, gateName, isGated, isMultipleChoiceQuestion, minTextLength, promptAction } from "@/lib/tools";
 
 describe("gating", () => {
   it("treats every prompt action as Enter Prompt", () => {
@@ -29,5 +29,17 @@ describe("multiple-choice detection", () => {
     expect(isMultipleChoiceQuestion("True or false: the sun is a star.")).toBe(true);
     expect(promptAction("Write an essay about rivers.")).toBe("Essay Response");
     expect(promptAction("Pick one:\nA. x\nB. y\nC. z")).toBe("Answer MCQ");
+  });
+});
+
+describe("minTextLength", () => {
+  it("lets Definition and Translate work on a single short word", () => {
+    expect(minTextLength("Definition")).toBe(1);
+    expect(minTextLength("Translate Text")).toBe(1);
+  });
+  it("needs a phrase for other tools, matching the server", () => {
+    expect(minTextLength("Summarize")).toBe(10);
+    expect(minTextLength("Custom")).toBe(10);
+    expect(minTextLength("AI Detector")).toBe(50);
   });
 });

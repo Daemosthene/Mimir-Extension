@@ -1,0 +1,62 @@
+/*
+ * Pro animations. Active only with <html data-motion="on"> (set by applyAppearance for Pro
+ * members who leave Animations on) and when the system doesn't ask for reduced motion.
+ * Nothing here changes text or background colours behind text, so contrast is unaffected.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Icons draw themselves on hover (paths carry pathLength="1"). */
+  html[data-motion="on"] :is(.tile, .nav-button, .icon-button, .tool, .ghost-button, .search-bar):is(:hover, :focus-visible) svg path,
+  html[data-motion="on"] .group-label:hover svg path {
+    stroke-dasharray: 1;
+    animation: mimir-draw 0.55s ease-out both;
+  }
+  @keyframes mimir-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* Icons lift slightly on hover. */
+  html[data-motion="on"] :is(.tile, .nav-button) svg { transition: transform 0.2s ease; }
+  html[data-motion="on"] :is(.tile, .nav-button):hover svg { transform: translateY(-2px); }
+
+  /* The logo breathes while an answer is streaming in. */
+  html[data-motion="on"].busy :is(.brand-logo) { animation: mimir-pulse 1.4s ease-in-out infinite; }
+  @keyframes mimir-pulse {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+    50% { transform: scale(1.1); filter: drop-shadow(0 0 6px var(--accent-text, #5995f6)); }
+  }
+
+  /* Go Pro buttons: a slow gold shimmer (lighter gold only raises contrast with the dark text). */
+  html[data-motion="on"] :is(.pro-button, #upgrade-btn, #locked-upgrade) {
+    background-image: linear-gradient(110deg, #f0b44c 0%, #f0b44c 40%, #f8d48a 50%, #f0b44c 60%, #f0b44c 100%);
+    background-size: 250% 100%;
+    animation: mimir-shimmer 3.2s ease-in-out infinite;
+  }
+  html[data-motion="on"] :is(#upgrade-btn, #locked-upgrade) { color: #1b1405; border-color: #f0b44c; }
+  @keyframes mimir-shimmer {
+    0% { background-position: 100% 0; }
+    60%, 100% { background-position: 0 0; }
+  }
+
+  /* Main accent buttons: a soft glow that comes and goes. */
+  html[data-motion="on"] :is(.primary-button, .page-action, .btn.primary:not(#upgrade-btn):not(#locked-upgrade)) {
+    animation: mimir-glow 2.8s ease-in-out infinite;
+  }
+  @keyframes mimir-glow {
+    0%, 100% { box-shadow: 0 0 0 0 transparent; }
+    50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-fill, #3974d3) 35%, transparent); }
+  }
+
+  /* A light sweeping along the top of the result card while it streams. */
+  html[data-motion="on"].busy #result-card { position: relative; overflow: hidden; }
+  html[data-motion="on"].busy #result-card::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-text, #5995f6), transparent);
+    background-size: 50% 100%; background-repeat: no-repeat;
+    animation: mimir-sweep 1.2s linear infinite;
+  }
+  @keyframes mimir-sweep {
+    from { background-position: -50% 0; }
+    to { background-position: 150% 0; }
+  }
+}

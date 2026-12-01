@@ -33,6 +33,15 @@ MASTER_RUNE = "#5995f6"
 DARK_RUNE = "#111111"
 SUPERSAMPLE = 8
 
+# Pro theme packs (src/lib/appearance.ts): each has its own mark, used unless the member
+# picks a custom colour. Classic uses the theme-colour icons above.
+PACK_ICONS = {
+    "midnight": ("#1c2541", "#9db8ff"),   # navy tile, starlight rune
+    "forest": ("#1f3a2a", "#8fdca6"),     # pine tile, fern rune
+    "nord": ("#4c566a", "#88c0d0"),       # slate tile, frost rune
+    "parchment": ("#8a5a2b", "#fbf2e2"),  # leather tile, cream rune
+}
+
 # Rune geometry on the 128 grid (matches b-rune.svg).
 STAVES = [((40, 26), (40, 102)), ((88, 26), (88, 102)), ((40, 26), (88, 64)), ((88, 26), (40, 64))]
 RADIUS = 28
@@ -69,7 +78,10 @@ def stroke_for(size: int) -> float:
 
 
 def render(theme: str, size: int) -> Image.Image:
-    tile, rune = colours(theme)
+    return render_colours(*colours(theme), size)
+
+
+def render_colours(tile: str, rune: str, size: int) -> Image.Image:
     big = size * SUPERSAMPLE
     k = big / 128
     img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
@@ -90,7 +102,10 @@ def main() -> None:
     for theme in THEMES:
         for size in SIZES:
             render(theme, size).save(out / f"{theme}-{size}.png", optimize=True)
-    print(f"Wrote {len(THEMES) * len(SIZES)} icons to {out}")
+    for pack, (tile, rune) in PACK_ICONS.items():
+        for size in SIZES:
+            render_colours(tile, rune, size).save(out / f"pack-{pack}-{size}.png", optimize=True)
+    print(f"Wrote {(len(THEMES) + len(PACK_ICONS)) * len(SIZES)} icons to {out}")
 
 
 if __name__ == "__main__":

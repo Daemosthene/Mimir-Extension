@@ -1,6 +1,7 @@
 // History list rendering (search, open, delete).
 import type { HistoryEntry } from "@/lib/history";
 import { t } from "@/lib/i18n";
+import { icon } from "@/lib/icons";
 import { toolLabel } from "@/lib/tools";
 
 export function entryTitle(entry: HistoryEntry): string {
@@ -39,7 +40,7 @@ export function renderHistoryList(
     sub.className = "sub";
     sub.textContent = snippet(entry);
     const time = document.createElement("span");
-    time.className = "sub";
+    time.className = "sub time";
     time.textContent = when(entry.createdAt);
     open.append(title, sub, time);
     open.addEventListener("click", () => onOpen(entry));
@@ -47,7 +48,7 @@ export function renderHistoryList(
     const del = document.createElement("button");
     del.type = "button";
     del.className = "history-delete";
-    del.textContent = "🗑";
+    del.append(icon("trash", 16));
     const label = t("historyDeleteItem", entryTitle(entry));
     del.setAttribute("aria-label", label);
     del.title = label;

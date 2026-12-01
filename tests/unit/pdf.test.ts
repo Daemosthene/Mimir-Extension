@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { extractPdfText, isPdfUrl, originPattern, pdfFileName } from "@/lib/pdf";
+import { base64ToBytes, bytesToBase64, extractPdfText, isPdfUrl, looksLikePdf, originPattern, pdfFileName } from "@/lib/pdf";
 // @ts-expect-error -- plain JS test helper
 import { makePdf } from "../fixtures/make-pdf.mjs";
 
@@ -41,5 +41,17 @@ describe("extractPdfText", () => {
     expect(truncated).toBe(true);
     expect(text).toContain("Two");
     expect(text).not.toContain("Three");
+  });
+});
+
+describe("PDF bytes over runtime messages", () => {
+  it("survive a base64 round trip, including large files", () => {
+    const bytes = new Uint8Array(200_000).map((_, i) => (i * 31) % 256);
+    expect(base64ToBytes(bytesToBase64(bytes))).toEqual(bytes);
+  });
+
+  it("recognise a real PDF and reject an HTML error page", () => {
+    expect(looksLikePdf(new TextEncoder().encode("%PDF-1.7\n..."))).toBe(true);
+    expect(looksLikePdf(new TextEncoder().encode("<!doctype html><title>Sign in</title>"))).toBe(false);
   });
 });

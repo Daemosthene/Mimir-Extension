@@ -1,5 +1,6 @@
 // Skills view: list, create/edit form, delete, and starter examples.
 import { t } from "@/lib/i18n";
+import { icon } from "@/lib/icons";
 import {
   deleteSkill, listSkills, saveSkill, SKILL_EXAMPLES, SKILL_INSTRUCTIONS_MAX, type Skill, type SkillError
 } from "@/lib/skills";
@@ -67,14 +68,14 @@ export async function renderSkills(options: SkillsViewOptions): Promise<void> {
     const edit = document.createElement("button");
     edit.type = "button";
     edit.className = "history-delete";
-    edit.textContent = "✏️";
+    edit.append(icon("editor", 16));
     edit.title = t("skillEdit", skill.name);
     edit.setAttribute("aria-label", edit.title);
     edit.addEventListener("click", () => openForm(skill));
     const del = document.createElement("button");
     del.type = "button";
     del.className = "history-delete";
-    del.textContent = "🗑";
+    del.append(icon("trash", 16));
     del.title = t("skillDelete", skill.name);
     del.setAttribute("aria-label", del.title);
     del.addEventListener("click", async () => {

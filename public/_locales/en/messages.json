@@ -246,9 +246,6 @@
   "editText": {
     "message": "Edit Text"
   },
-  "bubbleMode": {
-    "message": "Bubble Mode"
-  },
   "themeColor": {
     "message": "Theme color"
   },
@@ -344,12 +341,6 @@
   },
   "nothingInImage": {
     "message": "Nothing could be read from this image."
-  },
-  "bubbleTools": {
-    "message": "Mimir tools"
-  },
-  "bubbleHint": {
-    "message": "Select text on the page, then pick a tool."
   },
   "editorTitle": {
     "message": "Mimir Editor"
@@ -728,5 +719,248 @@
   },
   "pdfTimeout": {
     "message": "Reading this PDF took too long."
+  },
+  "group_understand": {
+    "message": "Understand"
+  },
+  "group_study": {
+    "message": "Study"
+  },
+  "group_write": {
+    "message": "Write and check"
+  },
+  "tile_summarize": {
+    "message": "Summarize"
+  },
+  "tile_eli5": {
+    "message": "Explain"
+  },
+  "tile_translate": {
+    "message": "Translate"
+  },
+  "tile_definition": {
+    "message": "Define"
+  },
+  "tile_flashcards": {
+    "message": "Flashcards"
+  },
+  "tile_socratic": {
+    "message": "Socratic"
+  },
+  "tile_citation": {
+    "message": "Citations"
+  },
+  "tile_dailyBrief": {
+    "message": "Daily brief"
+  },
+  "tile_enterPrompt": {
+    "message": "Write"
+  },
+  "tile_professional": {
+    "message": "Professional"
+  },
+  "tile_uploadImage": {
+    "message": "Image"
+  },
+  "tile_aiDetector": {
+    "message": "AI check"
+  },
+  "planFree": {
+    "message": "Free plan"
+  },
+  "planPro": {
+    "message": "Pro"
+  },
+  "proBanner": {
+    "message": "Pro tools: 1 free use each per day"
+  },
+  "searchAsk": {
+    "message": "Ask or find a tool (Ctrl+K)"
+  },
+  "searchPlaceholder": {
+    "message": "Ask a question or find a tool…"
+  },
+  "paletteAsk": {
+    "message": "Ask Mimir: $1"
+  },
+  "pageYouTube": {
+    "message": "YouTube video"
+  },
+  "pagePdf": {
+    "message": "PDF"
+  },
+  "pageRestricted": {
+    "message": "Mimir can't read this page"
+  },
+  "pageRestrictedHint": {
+    "message": "Open a website, video or PDF to use it on."
+  },
+  "mainNav": {
+    "message": "Mimir sections"
+  },
+  "pickBanner": {
+    "message": "Highlight text for $1"
+  },
+  "pickHint": {
+    "message": "It runs when you let go · Esc to cancel"
+  },
+  "pickTitle": {
+    "message": "Highlight text on the page"
+  },
+  "pickBody": {
+    "message": "Select the text you want to use with $1. It runs as soon as you let go of the mouse."
+  },
+  "pickWholePage": {
+    "message": "Use the whole page"
+  },
+  "pickCancelled": {
+    "message": "Cancelled. Choose a tool again to start over."
+  },
+  "msgTooShort": {
+    "message": "$1 needs at least $2 characters. Select a bit more text and try again."
+  },
+  "pickTooShort": {
+    "message": "Select a bit more: at least $1 characters"
+  },
+  "sidePanel": {
+    "message": "Side panel"
+  },
+  "settingsAppearance": {
+    "message": "Appearance"
+  },
+  "settingsAi": {
+    "message": "AI"
+  },
+  "closePanel": {
+    "message": "Close the side panel"
+  },
+  "searchPanel": {
+    "message": "Search tools and actions"
+  },
+  "noTranscriptTitle": {
+    "message": "No transcript for this video"
+  },
+  "noTranscriptBody": {
+    "message": "“$1” has no transcript, so Mimir can't summarize what's said in it. You can use its title and description instead."
+  },
+  "noTranscriptUseDescription": {
+    "message": "Use the title and description"
+  },
+  "youtubeDescriptionOf": {
+    "message": "Description: $1"
+  },
+  "editorAskTitle": {
+    "message": "Ask Mimir"
+  },
+  "editorPagePlaceholder": {
+    "message": "Start writing, or ask Mimir above for an outline…"
+  },
+  "editorUndo": {
+    "message": "Undo"
+  },
+  "editorRedo": {
+    "message": "Redo"
+  },
+  "blockFormat": {
+    "message": "Text style"
+  },
+  "blockParagraph": {
+    "message": "Normal text"
+  },
+  "blockH1": {
+    "message": "Heading 1"
+  },
+  "blockH2": {
+    "message": "Heading 2"
+  },
+  "blockH3": {
+    "message": "Heading 3"
+  },
+  "bulletList": {
+    "message": "Bulleted list"
+  },
+  "numberList": {
+    "message": "Numbered list"
+  },
+  "rewriteSelection": {
+    "message": "Rewrite selection"
+  },
+  "rewriteSelectionHelp": {
+    "message": "Select text in the editor, pick a style, then rewrite it with Mimir"
+  },
+  "wordCount": {
+    "message": "$1 words"
+  },
+  "charCount": {
+    "message": "$1 characters"
+  },
+  "readTime": {
+    "message": "$1 min read"
+  },
+  "draftSaving": {
+    "message": "Saving…"
+  },
+  "draftSaved": {
+    "message": "Draft saved"
+  },
+  "draftRestored": {
+    "message": "Restored your last draft"
+  },
+  "pickTranscriptBanner": {
+    "message": "Highlight the transcript for $1"
+  },
+  "pickTranscriptBody": {
+    "message": "Mimir opened the video's transcript but couldn't read it. Highlight the transcript text yourself, and $1 runs as soon as you let go."
+  },
+  "noTranscriptHighlight": {
+    "message": "Highlight text myself"
+  },
+  "settingsProLook": {
+    "message": "Pro look"
+  },
+  "themePack": {
+    "message": "Theme pack"
+  },
+  "pack_classic": {
+    "message": "Classic"
+  },
+  "pack_midnight": {
+    "message": "Midnight"
+  },
+  "pack_forest": {
+    "message": "Forest"
+  },
+  "pack_nord": {
+    "message": "Nord"
+  },
+  "pack_parchment": {
+    "message": "Parchment"
+  },
+  "customAccent": {
+    "message": "Custom color"
+  },
+  "customAccentReset": {
+    "message": "Reset"
+  },
+  "customAccentHelp": {
+    "message": "Any color you like. Mimir adjusts it where needed so text stays easy to read, and the toolbar icon matches it."
+  },
+  "animationsSetting": {
+    "message": "Animations"
+  },
+  "animationsHelp": {
+    "message": "Icons draw themselves on hover, the logo pulses while Mimir writes, and buttons get a gentle shimmer. Always off when your system asks for reduced motion."
+  },
+  "proThemesPitch": {
+    "message": "Theme packs, custom colors and animations come with Mimir Pro."
+  },
+  "themeColorByPack": {
+    "message": "The $1 pack sets the colors. Switch to Classic to choose a theme color."
+  },
+  "themeColorByCustom": {
+    "message": "Your custom color is in use. Reset it to choose a theme color."
+  },
+  "pdfNotPdf": {
+    "message": "That link didn't return a PDF. The site may want you to sign in first: open the PDF in this tab, then try again."
   }
 }

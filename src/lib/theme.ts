@@ -74,13 +74,18 @@ export interface ThemePalette {
 
 const DARKEST_SURFACE = "#2e2e2e";
 
+/** True for a valid #rrggbb colour. */
+export function isHexColor(value: unknown): value is string {
+  return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+}
+
 /**
- * Accessible variants of a theme colour, keeping its hue: white text on a slightly
- * darker fill where that works, otherwise dark text (yellow, white); and a lighter
- * tint when the accent is used as text on dark backgrounds.
+ * Accessible variants of any accent colour, keeping its hue: white text on a slightly
+ * darker fill where that works, otherwise dark text (yellow, white); and an accent that
+ * reads as text on `surface` (lighter on dark surfaces, darker on light ones).
  */
-export function paletteFor(theme: unknown): ThemePalette {
-  const accent = accentFor(theme);
+export function paletteForColor(accentHex: string, surface: string = DARKEST_SURFACE): ThemePalette {
+  const accent = isHexColor(accentHex) ? accentHex : THEME_COLORS.default;
   let fill = accent;
   let onFill = "#ffffff";
   if (contrast(accent, onFill) < 4.5) {
@@ -89,9 +94,14 @@ export function paletteFor(theme: unknown): ThemePalette {
     if (contrast(darker, "#ffffff") >= 4.5) fill = darker;
     else onFill = "#111111";
   }
+  const towards = luminance(surface) > 0.4 ? "#000000" : "#ffffff";
   let text = accent;
-  for (let step = 0.02; step <= 1 && contrast(text, DARKEST_SURFACE) < 4.5; step += 0.02) text = mix(accent, "#ffffff", step);
+  for (let step = 0.02; step <= 1 && contrast(text, surface) < 4.5; step += 0.02) text = mix(accent, towards, step);
   return { accent, fill, onFill, text };
+}
+
+export function paletteFor(theme: unknown, surface: string = DARKEST_SURFACE): ThemePalette {
+  return paletteForColor(accentFor(theme), surface);
 }
 
 /** Sets --accent (text-safe), --accent-fill and --on-accent on an element. */
