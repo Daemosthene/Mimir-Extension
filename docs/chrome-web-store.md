@@ -3,7 +3,7 @@
 Upload `dist/mimir-extension-4.1.0-chrome.zip`, then fill in the Developer Dashboard tabs below. Artwork is in `store/`
 (made from the real extension by `node scripts/store-art.mjs`; run it again after UI changes).
 
-**Privacy policy URL:** `https://mimir-server-daemosthene-mimir-extension.vercel.app/privacy`
+**Privacy policy URL:** `https://mimir-extension.vercel.app/privacy`
 
 ## Positioning (keep every word of the listing consistent with this)
 
@@ -29,7 +29,7 @@ Mimir is a **reading and study assistant**.
 | Small promo tile | `store/promo-small-440x280.png` |
 | Marquee promo tile | `store/promo-marquee-1400x560.png` |
 | Screenshots (in this order) | `store/screenshot-1-summary.png`, `screenshot-2-tools.png`, `screenshot-3-youtube.png`, `screenshot-4-editor.png`, `screenshot-5-pro.png` |
-| Official URL / homepage | leave empty, or the privacy policy URL |
+| Official URL / homepage | `https://mimir-extension.vercel.app` |
 | Support email | Mimir.Extension@proton.me |
 
 The **short description** comes from the extension itself (`extDescription` in each language), so the dashboard

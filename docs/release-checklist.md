@@ -20,6 +20,14 @@ those is done; the steps stay here so the next release can follow them.
       (`STRIPE_WEBHOOK_SECRET` intentionally not set: there are no legacy Stripe subscribers.)
 - [x] New server deployed to production, and the extension's address re-pointed to it.
 - [x] `/privacy` shows the current policy (PDFs and site access, YouTube transcripts, skills, editor drafts).
+      It's a fallback for older versions: the official policy is on the website (below).
+
+## 2b. Website (Vercel project `mimir-landing`), done
+
+- [x] Source: `Desktop/Lab/mimir-landing_v4.0.0` (React + Vite). Deploy with `vercel deploy --prod` from that folder;
+      production deploys update https://mimir-extension.vercel.app automatically.
+- [x] https://mimir-extension.vercel.app/privacy is the official privacy policy (store listing, extension links).
+      Its text is a copy of the server's `api/privacy.js`: change both together.
 
 **Every future production deploy:** production deploys don't move the address the extension uses. Re-point it:
 `vercel alias set <new-production-deployment-url> mimir-server-daemosthene-mimir-extension.vercel.app`,

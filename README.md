@@ -48,7 +48,7 @@ The prompts live in the server's `lib/prompts.js`.
 Payments run through [ExtensionPay](https://extensionpay.com) (Stripe). The price is set in the
 ExtensionPay dashboard and shown live in the extension. The server checks Pro status on every request.
 
-Privacy policy: <https://mimir-server-daemosthene-mimir-extension.vercel.app/privacy>
+Website: <https://mimir-extension.vercel.app> · Privacy policy: <https://mimir-extension.vercel.app/privacy>
 
 ## Development
 
